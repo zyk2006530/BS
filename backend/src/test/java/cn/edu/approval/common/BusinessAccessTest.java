@@ -76,8 +76,31 @@ class BusinessAccessTest {
     assertFalse(scope.sql().contains("SYS_ADMIN"));
     assertFalse(scope.sql().contains("STATISTICS"));
     assertFalse(scope.sql().contains("FINANCE_APPROVER"));
-    assertEquals(5, scope.args().size());
+    assertTrue(scope.sql().contains("n.approver_id=?"));
+    assertTrue(scope.sql().contains("'WAITING','PENDING'"));
+    assertEquals(6, scope.args().size());
     assertThrows(IllegalArgumentException.class, () -> access.readScope(principal, "a OR 1=1"));
+  }
+
+  @Test
+  void currentAssignmentsAllowBodyWithoutGrantButCancelledSourcesDoNot() {
+    when(jdbc.queryForObject(anyString(), eq(Long.class), any(Object[].class))).thenReturn(0L);
+    when(jdbc.queryForObject(
+            org.mockito.ArgumentMatchers.contains("JOIN instance_node"),
+            eq(Long.class),
+            any(Object[].class)))
+        .thenReturn(1L);
+    assertTrue(
+        access.canRead(
+            principal, Map.of("id", 8L, "applicant_id", 9L, "status", "IN_REVIEW", "dept_id", 1L)));
+    when(jdbc.queryForObject(
+            org.mockito.ArgumentMatchers.contains("JOIN instance_node"),
+            eq(Long.class),
+            any(Object[].class)))
+        .thenReturn(0L);
+    assertFalse(
+        access.canRead(
+            principal, Map.of("id", 8L, "applicant_id", 9L, "status", "WITHDRAWN", "dept_id", 1L)));
   }
 
   @Test

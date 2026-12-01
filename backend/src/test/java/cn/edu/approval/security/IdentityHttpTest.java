@@ -94,7 +94,12 @@ class IdentityHttpTest {
           "/api/v1/applications",
           "/api/v1/applications/1",
           "/api/v1/files",
-          "/api/v1/files/1/download"
+          "/api/v1/files/1/download",
+          "/api/v1/tasks",
+          "/api/v1/tasks/1/approve",
+          "/api/v1/handled",
+          "/api/v1/templates",
+          "/api/v1/templates/1/versions/2"
         }) {
       mvc.perform(get(path)).andExpect(status().isUnauthorized());
       mvc.perform(get(path).header("Authorization", "Bearer " + TOKEN))

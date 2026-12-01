@@ -8,7 +8,10 @@ export default ts.config(
   ...vue.configs['flat/essential'],
   {
     files: ['**/*.vue'],
-    languageOptions: { parserOptions: { parser: ts.parser } },
+    languageOptions: {
+      parserOptions: { parser: ts.parser },
+      globals: { uni: 'readonly' },
+    },
     rules: { 'vue/multi-word-component-names': 'off' },
   },
 );

@@ -88,6 +88,11 @@ public class IdentitySecurityConfiguration {
                         "/api/v1/admin/**",
                         "/api/v1/applications",
                         "/api/v1/applications/**",
+                        "/api/v1/tasks",
+                        "/api/v1/tasks/**",
+                        "/api/v1/handled",
+                        "/api/v1/templates",
+                        "/api/v1/templates/**",
                         "/api/v1/files",
                         "/api/v1/files/**")
                     .permitAll()

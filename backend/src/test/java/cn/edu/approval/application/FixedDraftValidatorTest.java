@@ -97,6 +97,20 @@ class FixedDraftValidatorTest {
   }
 
   @Test
+  void datesMustFitFormalMysqlDateColumns() throws Exception {
+    for (String date : new String[] {"0001-01-01", "0999-12-31", "0000-01-01"}) {
+      var payload = mapper.createObjectNode();
+      payload.putArray("items").addObject().put("clientKey", "expense").put("expenseDate", date);
+      assertThatThrownBy(() -> FixedDraftValidator.validate("REIMBURSEMENT", payload))
+          .isInstanceOf(AuthFailure.class);
+    }
+    FixedDraftValidator.validate(
+        "REIMBURSEMENT",
+        mapper.readTree(
+            "{\"items\":[{\"clientKey\":\"expense\",\"expenseDate\":\"1000-01-01\"}]}"));
+  }
+
+  @Test
   void quantityDatesUrlsAndRowCapsAreBounded() throws Exception {
     for (String json :
         new String[] {

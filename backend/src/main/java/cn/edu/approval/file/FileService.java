@@ -47,6 +47,12 @@ public class FileService {
   private final TransactionTemplate tx;
   private final int maxCount;
   private final long maxTotal;
+  private cn.edu.approval.custom.CustomFormService customForms;
+
+  @org.springframework.beans.factory.annotation.Autowired
+  public void setCustomForms(cn.edu.approval.custom.CustomFormService customForms) {
+    this.customForms = customForms;
+  }
 
   public FileService(
       JdbcTemplate jdbc,
@@ -377,8 +383,20 @@ public class FileService {
       if (row != null || field != null || receipt != null) throw invalid();
       return;
     }
-    if (purpose.equals("CUSTOM_FIELD"))
-      throw new AuthFailure(503, "CUSTOM_ATTACHMENT_ADAPTER_UNAVAILABLE", 0);
+    if (purpose.equals("CUSTOM_FIELD")) {
+      if (!type.equals("CUSTOM") || row != null || field == null || receipt != null)
+        throw invalid();
+      if (customForms == null)
+        throw new AuthFailure(503, "CUSTOM_ATTACHMENT_ADAPTER_UNAVAILABLE", 0);
+      String version =
+          jdbc.queryForObject(
+              "SELECT CAST(template_version_id AS CHAR) FROM application WHERE id=?",
+              String.class,
+              appId);
+      if (version == null) throw invalid();
+      customForms.validateAttachmentField(version, field);
+      return;
+    }
     if (field != null || row == null || row.length() > 64) throw invalid();
     String array;
     if (purpose.equals("QUOTE_EVIDENCE") && type.equals("PURCHASE") && receipt == null)

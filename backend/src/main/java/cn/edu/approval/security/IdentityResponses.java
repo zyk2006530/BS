@@ -18,7 +18,9 @@ import org.springframework.web.servlet.mvc.method.annotation.ResponseBodyAdvice;
       "cn.edu.approval.security",
       "cn.edu.approval.organization",
       "cn.edu.approval.application",
-      "cn.edu.approval.file"
+      "cn.edu.approval.file",
+      "cn.edu.approval.workflow",
+      "cn.edu.approval.custom"
     })
 @Profile("db & !migrate")
 public class IdentityResponses implements ResponseBodyAdvice<Object> {
@@ -36,7 +38,9 @@ public class IdentityResponses implements ResponseBodyAdvice<Object> {
     return method.getContainingClass() == IdentityController.class
         || name.equals("cn.edu.approval.organization")
         || name.equals("cn.edu.approval.application")
-        || name.equals("cn.edu.approval.file");
+        || name.equals("cn.edu.approval.file")
+        || name.equals("cn.edu.approval.workflow")
+        || name.equals("cn.edu.approval.custom");
   }
 
   @Override

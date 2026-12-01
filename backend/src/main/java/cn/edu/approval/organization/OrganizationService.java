@@ -180,7 +180,15 @@ public class OrganizationService {
             args.add(id(actorId));
           }
           if (targetType != null) {
-            if (!Set.of("USER", "DEPARTMENT", "DATA_GRANT").contains(targetType)) throw invalid();
+            if (!Set.of(
+                    "USER",
+                    "DEPARTMENT",
+                    "DATA_GRANT",
+                    "TEMPLATE",
+                    "POLICY_VERSION",
+                    "APPLICATION",
+                    "INSTANCE_NODE")
+                .contains(targetType)) throw invalid();
             where += " AND target_type=?";
             args.add(targetType);
           }

@@ -45,6 +45,18 @@ public class ApplicationService {
   private final ObjectMapper mapper;
   private final Clock clock;
   private final TransactionTemplate tx;
+  private cn.edu.approval.custom.CustomFormService customForms;
+  private cn.edu.approval.workflow.WorkflowService workflow;
+
+  @org.springframework.beans.factory.annotation.Autowired
+  public void setWorkflow(cn.edu.approval.workflow.WorkflowService workflow) {
+    this.workflow = workflow;
+  }
+
+  @org.springframework.beans.factory.annotation.Autowired
+  public void setCustomForms(cn.edu.approval.custom.CustomFormService customForms) {
+    this.customForms = customForms;
+  }
 
   public ApplicationService(
       JdbcTemplate jdbc,
@@ -61,7 +73,11 @@ public class ApplicationService {
   }
 
   public Map<String, Object> create(AuthPrincipal actor, String requestKey, JsonNode body) {
-    whitelist(body, Set.of("type", "templateVersionId", "sourceApplicationId"));
+    whitelist(
+        body, Set.of("type", "templateVersionId", "sourceApplicationId", "confirmTemplateChange"));
+    if (body.has("confirmTemplateChange")
+        && (!body.get("confirmTemplateChange").isBoolean() || !body.has("sourceApplicationId")))
+      throw invalid();
     String type = text(body, "type", true);
     if (!Set.of("PURCHASE", "TRAVEL", "REIMBURSEMENT", "CUSTOM").contains(type)) throw invalid();
     for (String optionalId : List.of("templateVersionId", "sourceApplicationId")) {
@@ -77,43 +93,94 @@ public class ApplicationService {
                   Map<String, Object> user = access.requireActive(actor);
                   Map<String, Object> replay = replay(actor, "CREATE_DRAFT", key, fingerprint);
                   if (replay != null) return replay;
-                  if (type.equals("CUSTOM")) throw unavailable();
-                  if (body.has("templateVersionId")) throw invalid();
+                  String templateVersion = null;
+                  JsonNode initialPayload = mapper.createObjectNode();
+                  String initialTitle = "";
+                  String initialRemark = "";
+                  String sourceId = null;
+                  if (type.equals("CUSTOM")) {
+                    templateVersion = id(text(body, "templateVersionId", true));
+                    if (customForms == null) throw unavailable();
+                    customForms.requireCreatable(actor, templateVersion);
+                    initialPayload =
+                        mapper.createObjectNode().set("formValues", mapper.createObjectNode());
+                  }
+                  if (!type.equals("CUSTOM") && body.has("templateVersionId")) throw invalid();
                   if (body.has("sourceApplicationId")) {
-                    String sourceId = id(text(body, "sourceApplicationId", true));
+                    sourceId = id(text(body, "sourceApplicationId", true));
                     Map<String, Object> source = application(sourceId, false);
                     if (source == null
                         || !actor.userId().equals(source.get("applicant_id").toString()))
                       throw missing();
-                    if (!Set.of("REJECTED", "WITHDRAWN").contains(source.get("status")))
+                    if (!type.equals(source.get("type"))
+                        || !Set.of("REJECTED", "WITHDRAWN").contains(source.get("status")))
                       throw conflict();
-                    // Formal extension snapshots are not implemented by TASK05. Never invent copied
-                    // data.
-                    throw unavailable();
+                    // Different template definitions require an explicit field-by-field copy.
+                    if (type.equals("CUSTOM")
+                        && !templateVersion.equals(
+                            String.valueOf(source.get("template_version_id")))
+                        && !body.path("confirmTemplateChange").asBoolean(false))
+                      throw new AuthFailure(409, "TEMPLATE_COPY_CONFIRMATION_REQUIRED", 0);
+                    var snapshots =
+                        jdbc.queryForList(
+                            "SELECT form_snapshot FROM flow_instance WHERE application_id=?",
+                            String.class,
+                            sourceId);
+                    if (snapshots.size() != 1) throw unavailable();
+                    initialPayload = parse(snapshots.get(0)).path("payload").deepCopy();
+                    if (!initialPayload.isObject()) throw unavailable();
+                    if (type.equals("CUSTOM")
+                        && !templateVersion.equals(
+                            String.valueOf(source.get("template_version_id")))) {
+                      ObjectNode copied = mapper.createObjectNode();
+                      ObjectNode values = copied.putObject("formValues");
+                      Map<String, String> oldFields =
+                          templateFieldTypes(source.get("template_version_id").toString());
+                      for (var field : templateFieldTypes(templateVersion).entrySet()) {
+                        if (field.getValue().equals(oldFields.get(field.getKey()))
+                            && initialPayload.path("formValues").has(field.getKey()))
+                          values.set(
+                              field.getKey(),
+                              initialPayload.path("formValues").get(field.getKey()).deepCopy());
+                      }
+                      initialPayload = copied;
+                    }
+                    initialTitle = source.get("title").toString();
+                    initialRemark = source.get("remark").toString();
                   }
                   Object department = user.get("department_id");
                   if (department == null) throw new AuthFailure(403, "ACCOUNT_NOT_CONFIRMED", 0);
                   var holder = new GeneratedKeyHolder();
                   LocalDateTime now = now();
+                  String selectedTemplateVersion = templateVersion;
                   jdbc.update(
                       connection -> {
                         var statement =
                             connection.prepareStatement(
-                                "INSERT INTO application(type,applicant_id,dept_id,status,row_version,created_at,updated_at) VALUES (?,?,?,'DRAFT',1,?,?)",
+                                "INSERT INTO application(type,applicant_id,dept_id,template_version_id,status,row_version,created_at,updated_at) VALUES (?,?,?,?,'DRAFT',1,?,?)",
                                 Statement.RETURN_GENERATED_KEYS);
                         statement.setString(1, type);
                         statement.setString(2, actor.userId());
                         statement.setString(3, department.toString());
-                        statement.setObject(4, now);
+                        statement.setString(4, selectedTemplateVersion);
                         statement.setObject(5, now);
+                        statement.setObject(6, now);
                         return statement;
                       },
                       holder);
                   String target = id(holder.getKey().toString());
                   jdbc.update(
+                      "UPDATE application SET template_version_id=?,source_application_id=?,title=?,remark=? WHERE id=?",
+                      templateVersion,
+                      sourceId,
+                      initialTitle,
+                      initialRemark,
+                      target);
+                  if (sourceId != null) copyBindings(sourceId, target);
+                  jdbc.update(
                       "INSERT INTO application_draft(application_id,payload,draft_schema_version,updated_at) VALUES (?,CAST(? AS JSON),1,?)",
                       target,
-                      "{}",
+                      json(initialPayload),
                       now);
                   Map<String, Object> result = detail(application(target, false));
                   remember(actor, "CREATE_DRAFT", key, fingerprint, target, "CREATED", result);
@@ -160,12 +227,19 @@ public class ApplicationService {
                   if (replay != null) return replay;
                   version(app, expected);
                   JsonNode payload = body.get("payload");
-                  FixedDraftValidator.validate(app.get("type").toString(), payload);
+                  if ("CUSTOM".equals(app.get("type"))) {
+                    if (customForms == null) throw unavailable();
+                    customForms.validateDraft(app.get("template_version_id").toString(), payload);
+                  } else FixedDraftValidator.validate(app.get("type").toString(), payload);
                   JsonNode previous = draft(applicationId);
                   Map<String, String> oldKeys =
-                      FixedDraftValidator.typedKeys(app.get("type").toString(), previous);
+                      "CUSTOM".equals(app.get("type"))
+                          ? Map.of()
+                          : FixedDraftValidator.typedKeys(app.get("type").toString(), previous);
                   Map<String, String> newKeys =
-                      FixedDraftValidator.typedKeys(app.get("type").toString(), payload);
+                      "CUSTOM".equals(app.get("type"))
+                          ? Map.of()
+                          : FixedDraftValidator.typedKeys(app.get("type").toString(), payload);
                   for (var entry : newKeys.entrySet()) {
                     if (oldKeys.containsKey(entry.getKey())
                         && !oldKeys.get(entry.getKey()).equals(entry.getValue())) throw invalid();
@@ -229,7 +303,10 @@ public class ApplicationService {
                   access.requireActive(actor);
                   Map<String, Object> app = application(applicationId, false);
                   if (app == null || !access.canRead(actor, app)) throw missing();
-                  return detail(app);
+                  Map<String, Object> result = detail(app);
+                  if (!"DRAFT".equals(app.get("status")) && workflow != null)
+                    result.putAll(workflow.detail(actor, applicationId));
+                  return result;
                 }));
   }
 
@@ -347,6 +424,63 @@ public class ApplicationService {
                 }));
   }
 
+  private Map<String, String> templateFieldTypes(String versionId) {
+    Map<String, String> types = new java.util.HashMap<>();
+    customForms
+        .getVersion(versionId)
+        .definition()
+        .path("fields")
+        .forEach(field -> types.put(field.path("key").asText(), field.path("type").asText()));
+    return types;
+  }
+
+  private void copyBindings(String sourceId, String targetId) {
+    JsonNode snapshot =
+        parse(
+            jdbc.queryForObject(
+                "SELECT form_snapshot FROM flow_instance WHERE application_id=?",
+                String.class,
+                sourceId));
+    Map<String, JsonNode> frozen = new java.util.HashMap<>();
+    snapshot
+        .path("bindings")
+        .forEach(binding -> frozen.put(binding.path("bindingId").asText(), binding));
+    var bindings =
+        jdbc.queryForList(
+            "SELECT * FROM file_binding WHERE application_id=? ORDER BY file_id,id", sourceId);
+    Map<String, String> targetFields = new java.util.HashMap<>();
+    var target = application(targetId, false);
+    if ("CUSTOM".equals(target.get("type")))
+      targetFields = templateFieldTypes(target.get("template_version_id").toString());
+    for (var binding : bindings) {
+      if ("CUSTOM_FIELD".equals(binding.get("purpose"))
+          && !"ATTACHMENT".equals(targetFields.get(String.valueOf(binding.get("field_key")))))
+        continue;
+      String fileId = binding.get("file_id").toString();
+      var files = jdbc.queryForList("SELECT * FROM file_object WHERE id=? FOR UPDATE", fileId);
+      if (files.size() != 1
+          || !"READY".equals(files.get(0).get("status"))
+          || !"OK".equals(files.get(0).get("integrity_status"))) throw unavailable();
+      JsonNode original = frozen.get(binding.get("id").toString());
+      String targetKey =
+          original == null || original.path("draftTargetKey").isNull()
+              ? null
+              : original.path("draftTargetKey").asText(null);
+      if (Set.of("QUOTE_EVIDENCE", "EXPENSE_RECEIPT").contains(binding.get("purpose"))
+          && (targetKey == null || targetKey.isBlank())) throw unavailable();
+      jdbc.update(
+          "INSERT INTO file_binding(application_id,file_id,purpose,draft_target_key,field_key,receipt_number,receipt_sha256,created_at) VALUES (?,?,?,?,?,?,?,?)",
+          targetId,
+          fileId,
+          binding.get("purpose"),
+          targetKey,
+          binding.get("field_key"),
+          binding.get("receipt_number"),
+          binding.get("receipt_sha256"),
+          now());
+    }
+  }
+
   private void unbind(String applicationId, Set<String> removed, boolean all) {
     List<Map<String, Object>> bindings =
         jdbc.queryForList(
@@ -404,6 +538,15 @@ public class ApplicationService {
     Map<String, Object> result = new LinkedHashMap<>();
     for (String name : List.of("id", "type", "title", "remark", "status"))
       result.put(name, app.get(name) == null ? null : app.get(name).toString());
+    result.put(
+        "templateVersionId",
+        app.get("template_version_id") == null ? null : app.get("template_version_id").toString());
+    if ("CUSTOM".equals(app.get("type"))
+        && app.get("template_version_id") != null
+        && customForms != null)
+      result.put(
+          "templateId",
+          customForms.getVersion(app.get("template_version_id").toString()).templateId());
     result.put("rowVersion", app.get("row_version").toString());
     result.put("applicationNo", app.get("application_no"));
     result.put("applicantId", app.get("applicant_id").toString());
@@ -430,10 +573,23 @@ public class ApplicationService {
     Map<String, Object> result = summary(app);
     String target = app.get("id").toString();
     if (app.get("status").equals("DRAFT")) result.put("payload", draft(target));
-    else result.put("bodyAvailable", false);
+    else {
+      var instances =
+          jdbc.queryForList(
+              "SELECT id,policy_version_id,policy_snapshot,form_snapshot FROM flow_instance WHERE application_id=?",
+              target);
+      if (instances.size() != 1) throw unavailable();
+      var instance = instances.get(0);
+      JsonNode snapshot = parse(instance.get("form_snapshot").toString());
+      result.put("bodyAvailable", true);
+      result.put("formSnapshot", snapshot);
+      result.put("payload", snapshot.path("payload"));
+      result.put("policyVersionId", instance.get("policy_version_id").toString());
+      result.put("policySnapshot", parse(instance.get("policy_snapshot").toString()));
+    }
     List<Map<String, Object>> bindings =
         jdbc.queryForList(
-            "SELECT CAST(id AS CHAR) AS id,CAST(file_id AS CHAR) AS fileId,purpose,draft_target_key AS draftTargetKey,field_key AS fieldKey,receipt_number AS receiptNumber FROM file_binding WHERE application_id=? ORDER BY id",
+            "SELECT CAST(b.id AS CHAR) AS id,CAST(b.file_id AS CHAR) AS fileId,b.purpose,b.draft_target_key AS draftTargetKey,b.field_key AS fieldKey,CAST(b.expense_item_id AS CHAR) AS expenseItemId,CAST(b.quote_id AS CHAR) AS quoteId,b.receipt_number AS receiptNumber,f.original_name AS originalName,CAST(f.byte_size AS CHAR) AS byteSize FROM file_binding b JOIN file_object f ON f.id=b.file_id WHERE b.application_id=? ORDER BY b.id",
             target);
     result.put("bindings", bindings);
     return result;

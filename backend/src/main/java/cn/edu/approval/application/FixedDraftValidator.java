@@ -124,8 +124,7 @@ public final class FixedDraftValidator {
         case "price" -> decimal(value, 2, "10000000.00", true, path);
         case "quantity" -> decimal(value, 3, "999999999.999", true, path);
         case "date" -> {
-          if (!value.matches("[0-9]{4}-[0-9]{2}-[0-9]{2}") || value.startsWith("0000"))
-            throw invalid(path);
+          if (!value.matches("[1-9][0-9]{3}-[0-9]{2}-[0-9]{2}")) throw invalid(path);
           LocalDate.parse(value);
         }
         case "time" -> {

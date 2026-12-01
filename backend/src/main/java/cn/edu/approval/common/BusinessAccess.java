@@ -82,6 +82,16 @@ public class BusinessAccess {
     requireActive(principal);
     if (principal.userId().equals(String.valueOf(application.get("applicant_id")))) return true;
     if ("DRAFT".equals(application.get("status"))) return false;
+    Long assignments =
+        jdbc.queryForObject(
+            "SELECT COUNT(*) FROM flow_instance fi JOIN instance_node n ON n.instance_id=fi.id "
+                + "WHERE fi.application_id=? AND n.approver_id=? AND "
+                + "((?='IN_REVIEW' AND n.status IN ('WAITING','PENDING')) OR n.status IN ('APPROVED','REJECTED'))",
+            Long.class,
+            application.get("id"),
+            principal.userId(),
+            application.get("status"));
+    if (assignments != null && assignments > 0) return true;
     return hasAbility(principal, "READ_BODY", String.valueOf(application.get("dept_id")));
   }
 
@@ -96,6 +106,7 @@ public class BusinessAccess {
     arguments.add(principal.userId());
     arguments.add(now());
     arguments.add(now());
+    arguments.add(principal.userId());
     String sql =
         "("
             + alias
@@ -105,7 +116,11 @@ public class BusinessAccess {
             + alias
             + ".dept_id AND d.enabled=1 AND d.manager_user_id=?) OR EXISTS (SELECT 1 FROM data_grant g WHERE g.user_id=? AND g.ability='READ_BODY' AND g.revoked_at IS NULL AND g.valid_from<=? AND g.valid_until>? AND (g.scope='ENTERPRISE' OR (g.scope='DEPARTMENT' AND g.department_id="
             + alias
-            + ".dept_id))))))";
+            + ".dept_id))) OR EXISTS (SELECT 1 FROM flow_instance fi JOIN instance_node n ON n.instance_id=fi.id WHERE fi.application_id="
+            + alias
+            + ".id AND n.approver_id=? AND (("
+            + alias
+            + ".status='IN_REVIEW' AND n.status IN ('WAITING','PENDING')) OR n.status IN ('APPROVED','REJECTED'))))))";
     return new SqlScope(sql, List.copyOf(arguments));
   }
 

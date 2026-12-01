@@ -84,6 +84,11 @@ final class IdentityRequestFilter extends OncePerRequestFilter {
           path.startsWith("/api/v1/admin/")
               || path.equals("/api/v1/applications")
               || path.startsWith("/api/v1/applications/")
+              || path.equals("/api/v1/tasks")
+              || path.startsWith("/api/v1/tasks/")
+              || path.equals("/api/v1/handled")
+              || path.equals("/api/v1/templates")
+              || path.startsWith("/api/v1/templates/")
               || path.equals("/api/v1/files")
               || path.startsWith("/api/v1/files/");
       boolean protectedRoute =
