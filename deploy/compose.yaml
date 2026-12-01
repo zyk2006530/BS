@@ -22,7 +22,15 @@
         "APP_CSRF_SECRET": "${APP_CSRF_SECRET:?Set a random secret of at least 32 bytes in deploy/.env}",
         "APP_WEB_ORIGIN": "${APP_WEB_ORIGIN:-http://127.0.0.1:8088}",
         "APP_COOKIE_SECURE": "${APP_COOKIE_SECURE:-false}",
-        "APP_UPLOAD_DIR": "/var/lib/approval/uploads"
+        "APP_UPLOAD_DIR": "/var/lib/approval/uploads",
+        "APP_NOTIFICATION_SIGNING_KEY": "${APP_NOTIFICATION_SIGNING_KEY:?Set a stable random secret of at least 32 bytes in deploy/.env}",
+        "SMTP_HOST": "${SMTP_HOST:-}",
+        "SMTP_PORT": "${SMTP_PORT:-587}",
+        "SMTP_USERNAME": "${SMTP_USERNAME:-}",
+        "SMTP_PASSWORD": "${SMTP_PASSWORD:-}",
+        "SMTP_FROM": "${SMTP_FROM:-}",
+        "SMTP_STARTTLS": "${SMTP_STARTTLS:-true}",
+        "APP_ENTRY_URL": "${APP_ENTRY_URL:-http://127.0.0.1:8088}"
       },
       "volumes": ["uploads:/var/lib/approval/uploads"],
       "depends_on": {"migrate": {"condition": "service_completed_successfully"}},

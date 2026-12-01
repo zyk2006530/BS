@@ -1,6 +1,6 @@
 # 企业审批系统
 
-《BS 体系软件设计》课程项目。已实现 **TASK-02 数据库迁移和工程增量、TASK-03 身份会话、TASK-04 组织角色与独立授权、TASK-05 草稿查询及公共版本协议、TASK-06 私有附件与绑定、TASK-07/08 采购/差旅/报销固定业务校验后端**：包括私有流式上传、持久清理与完整性核对，以及服务端金额重算、自然日、多票和关联原单摘要预检。同时保留 TASK-01 的 Spring Boot 健康接口、Vue 桌面端、uni-app 微信小程序构建工程。尚无提交/审批执行或业务 UI，局部验证不能代表完整业务可用。
+《BS 体系软件设计》课程项目。后端已包含身份会话、组织授权、三类固定草稿、私有附件、金额校验，以及学生实现的共用流程和自定义模板。TASK-11/12 新增事务通知、签名已读边界、持久邮件重试、超时催办、相同票据预警及授权统计；TASK-13 接入桌面业务、管理与安全资料页面。实现、局部回归与整组验收分别记录，不把构建通过当作 T01—T22 完成。
 
 ## 从这里开始
 
@@ -22,6 +22,8 @@
 | [草稿公共写协议](<specs/001-enterprise-approval/draft-write-protocol.md>) | 字段、行键、幂等重试及两端同单版本写队列 |
 | [私有附件接口](<specs/001-enterprise-approval/private-files-api.md>) | 上传、业务授权、绑定、租约和持久清理 |
 | [固定业务校验契约](<specs/001-enterprise-approval/fixed-business-validation-api.md>) | 三类表单完整校验与 TASK-09 提交快照接入 |
+| [本机补齐与联调](<specs/001-enterprise-approval/task10131415-validation.md>) | 微信官方工具、桌面真实交互、邮件、备份和性能的独立结果与边界 |
+| [操作与交付检查](<docs/operation-guide.md>) | 业务操作、冲突恢复、管理员操作和安全冷备约束 |
 
 ## 最新设计的关键选择
 
@@ -53,7 +55,7 @@ python -m unittest discover -s tests -p "test_*.py" -v
 
 [旧版设计稿](<docs/设计文档.md>)保留历史正文，但不再作为实现依据；其中 JWT、WebSocket 和强制模板迁移等规则已被取代。报告源文件与原型的构建方式见[中期文档说明](<docs/midterm/README.md>)。
 
-Java 17/Maven 已提供工作区局部配置；真实 MySQL 8.4.7 迁移、账号权限和演示数据已在 TASK-02 验证。微信 AppID/HTTPS 合法域名、体验成员、SMTP 及真机环境仍待准备和实测；TASK-01 保持 `in_progress`。详见[环境条件清单](<docs/development-environment.md>)、[TASK-01 验证记录](<specs/001-enterprise-approval/task-01-validation.md>)和 [TASK-02 验证记录](<specs/001-enterprise-approval/task-02-validation.md>)。审批业务 API、采购/流程闭环和 T11/T15/T18/T20/T22 验收仍待后续任务；本次没有执行真实 Compose 整体启动。身份与会话后端的局部实测另见 [TASK-03 记录](<specs/001-enterprise-approval/task03-validation.md>)。
+Java 17/Maven 已提供工作区局部配置，微信 AppID 已配置，官方开发者工具已连接并保留 URL/TLS 校验。HTTPS 合法域名、体验成员、生产 SMTP 及真机验收仍需外部环境；TASK-01 保持 `in_progress`。详见[环境条件清单](<docs/development-environment.md>)。后端通过隔离 MySQL/HTTP 验证，桌面已有业务入口；全套 T01—T22、Compose 整体部署和小程序真机不在局部通过的结论内。
 
 ## 运行工程骨架
 
@@ -66,6 +68,6 @@ Java 17/Maven 已提供工作区局部配置；真实 MySQL 8.4.7 迁移、账�
 ./backend/mvnw.cmd -f backend/pom.xml spring-boot:run
 ```
 
-不启用 profile 时仅提供 `GET http://127.0.0.1:8080/api/v1/health`，返回 `status=UP`、`stage=SKELETON`、`businessReady=false`。启用 `db` profile、注入运行账号数据库连接与 CSRF 密钥后提供身份/资料、组织角色与独立授权、固定类型草稿和授权查询 API；具体协议及启动命令见[后端说明](<backend/README.md>)。提交、审批、流程执行及业务页面尚未开放。
+不启用 profile 时仅提供 `GET http://127.0.0.1:8080/api/v1/health`，返回 `status=UP`、`stage=SKELETON`、`businessReady=false`。启用 `db` profile、先执行受控迁移并注入运行账号连接与 CSRF 密钥后，提供身份、组织、草稿、附件、提交审批、自定义模板、通知和统计 API。具体启动方式见[后端说明](<backend/README.md>)；迁移使用独立账号，业务运行账号不得具有 DDL 权限。
 
 在另一个终端进入对应客户端目录，分别执行 `npm ci`、`npm run check`、`npm run build`。使用方式与版本说明见[后端](<backend/README.md>)、[桌面端](<web/README.md>)、[微信小程序](<mobile/README.md>)。Compose 只供本机开发，需先生成 jar 与 Web dist；命令和未验证项见[部署说明](<deploy/README.md>)。

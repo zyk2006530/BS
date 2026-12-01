@@ -1,0 +1,14 @@
+{
+  "scope": "supplemental download/competition run only; not the removed primary benchmark database",
+  "container": "approval-task15-performance-extra-ad30ee5c",
+  "observation_local_utc_plus_8_interval": "2026-12-01 15:18:45 through 15:19:22",
+  "observation_phase": "in-flight sample after regression and management competition; no before/after delta claim",
+  "query": "SELECT NAME,COUNT FROM information_schema.INNODB_METRICS WHERE NAME IN ('lock_deadlocks','lock_timeouts','lock_row_lock_time','lock_row_lock_waits')",
+  "observed_metrics": {
+    "lock_deadlocks": 0,
+    "lock_timeouts": 0,
+    "lock_row_lock_time": 621414,
+    "lock_row_lock_waits": 9673
+  },
+  "note": "MySQL root was used only for isolated-container observability; application HTTP uses approval_app. No passwords are recorded. This does not prove primary-run deadlock count."
+}

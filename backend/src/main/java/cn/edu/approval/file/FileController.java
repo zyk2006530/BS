@@ -30,10 +30,13 @@ import org.springframework.web.bind.annotation.RestController;
 public class FileController {
   private final FileService service;
   private final PrivateFileStore store;
+  private final DuplicateReceiptService receipts;
 
-  public FileController(FileService service, PrivateFileStore store) {
+  public FileController(
+      FileService service, PrivateFileStore store, DuplicateReceiptService receipts) {
     this.service = service;
     this.store = store;
+    this.receipts = receipts;
   }
 
   @PostMapping(value = "/api/v1/files", consumes = "multipart/form-data")
@@ -63,7 +66,7 @@ public class FileController {
       @PathVariable String id,
       @RequestHeader("Idempotency-Key") String key,
       @RequestBody JsonNode body) {
-    return service.bind(actor, id, key, body);
+    return receipts.decorate(actor, id, service.bind(actor, id, key, body));
   }
 
   @DeleteMapping("/api/v1/applications/{id}/bindings/{binding}")

@@ -75,7 +75,7 @@ class Verification:
         self.app.start()
         for who, role in [('owner', 'EMPLOYEE'), ('other', 'EMPLOYEE'), ('head', 'DEPT_HEAD'),
                           ('finance', 'FINANCE_APPROVER'), ('manager', 'ENTERPRISE_HEAD'), ('admin', 'SYS_ADMIN'),
-                          ('head2', 'DEPT_HEAD'), ('finance2', 'FINANCE_APPROVER'), ('manager2', 'ENTERPRISE_HEAD')]:
+                          ('head2', 'EMPLOYEE'), ('finance2', 'FINANCE_APPROVER'), ('manager2', 'ENTERPRISE_HEAD')]:
             self.sql('DELETE FROM rate_limit_bucket')
             uid = expect(self.app.request('POST', '/native-auth/register', {
                 'username': 'fixture_' + who, 'name': 'Isolated ' + who, 'email': who + '@example.test',
@@ -126,7 +126,25 @@ class Verification:
             expect(self.req('POST', f'/admin/policy-versions/{pid}/publish', {
                 'expectedConfigVersion': before, 'reason': 'Stale publication'}, actor='admin'), 409)
             expect(self.req('GET', '/admin/policy-versions', actor='owner'), 403)
-            return 'candidate+publication through HTTP; stale config409; employee cannot manage policy'
+            require(self.h.scalar(f"SELECT COUNT(*) FROM user_role ur JOIN role r ON r.id=ur.role_id WHERE ur.user_id={self.state['head2_id']} AND r.code IN ('DEPT_HEAD','FINANCE_APPROVER','ENTERPRISE_HEAD')") == '0',
+                    'department backup fixture must be an ordinary employee, not a second manager')
+            aid = expect(self.req('POST', '/applications', {'type': 'TRAVEL'},
+                actor='head', request_key=key()), 201).data['id']
+            expect(self.req('PUT', f'/applications/{aid}/draft', {'expectedVersion': self.version(aid),
+                'title': 'Department manager self application', 'remark': '', 'payload': self.travel('1.00')},
+                actor='head', request_key=key()), 200)
+            submitted = expect(self.req('POST', f'/applications/{aid}/submit',
+                {'expectedVersion': self.version(aid)}, actor='head', request_key=key()), 200).data
+            require(submitted['nodes'][0]['approverId'] == self.state['head2_id'],
+                    'manager self application did not select the ordinary department backup')
+            tasks = expect(self.req('GET', '/tasks?pageSize=100', actor='head2'), 200).data['items']
+            require(any(item['id'] == aid for item in tasks), 'ordinary backup cannot see assigned task')
+            self.act(aid, actor='head', status=403)
+            self.act(aid, actor='head2')
+            self.act(aid, actor='finance')
+            require(expect(self.req('GET', f'/applications/{aid}', actor='head'), 200).data['status'] == 'APPROVED',
+                    'ordinary department backup could not complete approval')
+            return 'candidate+publication through HTTP with ordinary employee backup; manager self application uses backup and completes; stale config409; employee cannot manage policy'
         self.h.check('policy publication and configuration version', publish_policy)
 
         def thresholds():

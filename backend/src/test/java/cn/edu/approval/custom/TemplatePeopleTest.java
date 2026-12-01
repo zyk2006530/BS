@@ -3,6 +3,7 @@ package cn.edu.approval.custom;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.ArgumentMatchers.contains;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
@@ -92,7 +93,25 @@ class TemplatePeopleTest {
   }
 
   @Test
-  void disabledForcedPasswordWrongDepartmentOrRoleBackupRejected() {
+  void localBackupDoesNotNeedExclusiveManagerRole() throws Exception {
+    when(jdbc.queryForObject(
+            argThat(sql -> sql != null && sql.contains("user_role")),
+            eq(Long.class),
+            eq("11"),
+            eq("3")))
+        .thenReturn(0L);
+    assertDoesNotThrow(() -> service.validatePeople(definition(), List.of("3")));
+    verify(jdbc)
+        .queryForObject(
+            eq(
+                "SELECT COUNT(*) FROM `user` u WHERE u.id=? AND u.department_id=? AND u.status='ACTIVE' AND u.must_change_password=0"),
+            eq(Long.class),
+            eq("11"),
+            eq("3"));
+  }
+
+  @Test
+  void disabledForcedPasswordOrWrongDepartmentBackupRejected() {
     when(jdbc.queryForObject(
             contains("u.must_change_password=0"), eq(Long.class), eq("11"), eq("3")))
         .thenReturn(0L);

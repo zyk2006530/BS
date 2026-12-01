@@ -1,0 +1,350 @@
+{
+  "task": "TASK-13 desktop browser smoke",
+  "checks": [
+    {
+      "name": "real Web login, HttpOnly cookie session, CSRF and my applications",
+      "status": "PASS"
+    },
+    {
+      "name": "fixed TRAVEL draft created and saved through UI",
+      "status": "PASS"
+    },
+    {
+      "name": "notification list and signed read-all through UI",
+      "status": "PASS"
+    },
+    {
+      "name": "personal statistics render independent amount columns and current stock",
+      "status": "PASS"
+    },
+    {
+      "name": "safe profile loads and saves by current row version",
+      "status": "PASS"
+    },
+    {
+      "name": "logout clears account storage and head opens assigned task workflow",
+      "status": "PASS"
+    },
+    {
+      "name": "admin object selection preserves exact user ID and version",
+      "status": "PASS"
+    }
+  ],
+  "credentials_recorded": false,
+  "scope": "real Edge headless desktop UI smoke with isolated real MySQL/backend; not complete T01-T22, real devices, full accessibility/concurrency, SMTP or deployment acceptance",
+  "screenshots": [
+    "C:\\Users\\PC\\Desktop\\study\\BS设计\\BS\\backend\\evidence\\task13-browser\\01-my-applications.png",
+    "C:\\Users\\PC\\Desktop\\study\\BS设计\\BS\\backend\\evidence\\task13-browser\\02-travel-draft.png",
+    "C:\\Users\\PC\\Desktop\\study\\BS设计\\BS\\backend\\evidence\\task13-browser\\03-notifications-read.png",
+    "C:\\Users\\PC\\Desktop\\study\\BS设计\\BS\\backend\\evidence\\task13-browser\\04-statistics.png",
+    "C:\\Users\\PC\\Desktop\\study\\BS设计\\BS\\backend\\evidence\\task13-browser\\05-safe-profile.png",
+    "C:\\Users\\PC\\Desktop\\study\\BS设计\\BS\\backend\\evidence\\task13-browser\\06-assigned-workflow.png",
+    "C:\\Users\\PC\\Desktop\\study\\BS设计\\BS\\backend\\evidence\\task13-browser\\07-admin-id-selection.png"
+  ],
+  "api": [
+    {
+      "method": "GET",
+      "path": "/api/v1/auth/csrf",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/login",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/templates",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/notification-sync",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/applications",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/notifications",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/applications",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/notifications",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/applications",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/applications",
+      "status": 201
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/applications",
+      "status": 200
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/applications/14/draft",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/notifications",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/notifications/read-all",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/notifications",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/notification-sync",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/notifications",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/statistics",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/profile",
+      "status": 200
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/profile",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/logout",
+      "status": 204
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/auth/csrf",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/login",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/templates",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/applications",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/notifications",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/notification-sync",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/applications",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/notifications",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/tasks",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/applications/13",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/applications/13/workflow",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/logout",
+      "status": 204
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/auth/csrf",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/login",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/templates",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/notifications",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/notification-sync",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/applications",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/applications",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/config",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/users",
+      "status": 200
+    }
+  ],
+  "viewport": {
+    "width": 1440,
+    "height": 1100
+  },
+  "runtimeExceptionCount": 0,
+  "draftApplicationId": "14",
+  "selectedAdminObject": {
+    "target": "1",
+    "version": "2"
+  },
+  "verdict": "PASS",
+  "database_assertions": [
+    "browser-created TRAVEL DRAFT title/version2/destination persisted",
+    "owner notification read persisted"
+  ],
+  "generated_at": "2026-12-01T06:26:40.119058+00:00",
+  "browser": "Edg/158.0.4370.45",
+  "jar_sha256": "1258dd4b314fc09e01e837ed2ba8a5815df75ab6b13758bbb45dc36a04b4f1f0",
+  "mysql_image": "mysql:8.4.7@sha256:0426ec38c7a10aa45ba383887df7878f74ee70e2fd589c7b69207f3577901903",
+  "dist_sha256": {
+    "assets\\index-BlZaCyUC.css": "d94d310d7afafe0bc627943b2f7432cc11b78859cf4830c1a409fe80d8a380a7",
+    "assets\\index-Mdhrl6-6.js": "7bef5528f2aa32e24db9802699ac3c4978d03892f2de10097b421ea6c63df09f",
+    "index.html": "79d13fa57f8766d04b0baac1fb77ac267b97011048327f5e8a3ebee48896a641"
+  },
+  "fixture_checks": [
+    {
+      "name": "isolated latest migration and least privilege startup",
+      "status": "PASS",
+      "detail": "fresh real MySQL V1-latest; no demo users; SQL identities only; runtime approval_app rejects CREATE TABLE",
+      "seconds": "38.608"
+    },
+    {
+      "name": "policy publication and configuration version",
+      "status": "PASS",
+      "detail": "candidate+publication through HTTP with ordinary employee backup; manager self application uses backup and completes; stale config409; employee cannot manage policy",
+      "seconds": "2.431"
+    },
+    {
+      "name": "strict threshold boundary and frozen submission",
+      "status": "PASS",
+      "detail": "20000.00 and 20000.01 preview+submit freeze routes differing by exactly one enterprise node; draft removed",
+      "seconds": "2.472"
+    },
+    {
+      "name": "purchase reimbursement thresholds and formal mappings",
+      "status": "PASS",
+      "detail": "purchase/reimbursement5000.00 versus5000.01 routes; server frozen amounts; selected quotation and formal detail mappings persisted",
+      "seconds": "3.246"
+    },
+    {
+      "name": "submission idempotency and stale version",
+      "status": "PASS",
+      "detail": "two real parallel same-key submissions return identical200 with one instance/version; other-key stale409",
+      "seconds": "0.952"
+    },
+    {
+      "name": "submission atomic formal-row rollback",
+      "status": "PASS",
+      "detail": "late approval-record fault rolls back formal travel/flow/version/draft deletion; same-key retry recovers",
+      "seconds": "1.684"
+    },
+    {
+      "name": "quote attachment mapping rollback and recovery",
+      "status": "PASS",
+      "detail": "real uploaded quote evidence maps stable draft key to same-application formal FK; late failure restores key/null FK and deletes new formal rows; same-key recovers",
+      "seconds": "1.822"
+    },
+    {
+      "name": "waiting visibility and sequential approval",
+      "status": "PASS",
+      "detail": "WAITING assignee reads frozen body; outsider/admin cannot; each node approved separately and terminal has no active/waiting nodes",
+      "seconds": "2.355"
+    },
+    {
+      "name": "rejection withdrawal and terminal replay",
+      "status": "PASS",
+      "detail": "reject requires opinion and cancels remaining; withdraw terminal replay identical; new key stale conflict",
+      "seconds": "1.116"
+    },
+    {
+      "name": "approval optimistic concurrency",
+      "status": "PASS",
+      "detail": "two independent keys against one node/version: exactly one200 and one409, one history record",
+      "seconds": "1.075"
+    },
+    {
+      "name": "explicit reassignment and cancelled visibility",
+      "status": "PASS",
+      "detail": "WAITING/current handoff replay, preserved original snapshot, assignment increment and empty WAITING timers; old actor denied; cancelled future body access disappears",
+      "seconds": "2.893"
+    }
+  ],
+  "fixture_http_requests": 117,
+  "fixture_success_envelopes_checked": 102
+}

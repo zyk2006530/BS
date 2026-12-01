@@ -1,0 +1,130 @@
+{
+  "task": "TASK-09/10",
+  "generated_at": "2026-12-01T05:42:33.316643+00:00",
+  "verdict": "PASS",
+  "checks": [
+    {
+      "name": "isolated latest migration and least privilege startup",
+      "status": "PASS",
+      "detail": "fresh real MySQL V1-latest; no demo users; SQL identities only; runtime approval_app rejects CREATE TABLE",
+      "seconds": "49.049"
+    },
+    {
+      "name": "policy publication and configuration version",
+      "status": "PASS",
+      "detail": "candidate+publication through HTTP with ordinary employee backup; manager self application uses backup and completes; stale config409; employee cannot manage policy",
+      "seconds": "2.090"
+    },
+    {
+      "name": "strict threshold boundary and frozen submission",
+      "status": "PASS",
+      "detail": "20000.00 and 20000.01 preview+submit freeze routes differing by exactly one enterprise node; draft removed",
+      "seconds": "2.464"
+    },
+    {
+      "name": "purchase reimbursement thresholds and formal mappings",
+      "status": "PASS",
+      "detail": "purchase/reimbursement5000.00 versus5000.01 routes; server frozen amounts; selected quotation and formal detail mappings persisted",
+      "seconds": "2.723"
+    },
+    {
+      "name": "submission idempotency and stale version",
+      "status": "PASS",
+      "detail": "two real parallel same-key submissions return identical200 with one instance/version; other-key stale409",
+      "seconds": "0.864"
+    },
+    {
+      "name": "submission atomic formal-row rollback",
+      "status": "PASS",
+      "detail": "late approval-record fault rolls back formal travel/flow/version/draft deletion; same-key retry recovers",
+      "seconds": "1.551"
+    },
+    {
+      "name": "quote attachment mapping rollback and recovery",
+      "status": "PASS",
+      "detail": "real uploaded quote evidence maps stable draft key to same-application formal FK; late failure restores key/null FK and deletes new formal rows; same-key recovers",
+      "seconds": "1.810"
+    },
+    {
+      "name": "waiting visibility and sequential approval",
+      "status": "PASS",
+      "detail": "WAITING assignee reads frozen body; outsider/admin cannot; each node approved separately and terminal has no active/waiting nodes",
+      "seconds": "2.201"
+    },
+    {
+      "name": "rejection withdrawal and terminal replay",
+      "status": "PASS",
+      "detail": "reject requires opinion and cancels remaining; withdraw terminal replay identical; new key stale conflict",
+      "seconds": "1.060"
+    },
+    {
+      "name": "approval optimistic concurrency",
+      "status": "PASS",
+      "detail": "two independent keys against one node/version: exactly one200 and one409, one history record",
+      "seconds": "1.093"
+    },
+    {
+      "name": "explicit reassignment and cancelled visibility",
+      "status": "PASS",
+      "detail": "WAITING/current handoff replay, preserved original snapshot, assignment increment and empty WAITING timers; old actor denied; cancelled future body access disappears",
+      "seconds": "2.709"
+    },
+    {
+      "name": "six-field template publication and immutability",
+      "status": "PASS",
+      "detail": "six field equipment template created disabled, HTTP publication enables immutable v1; employee/admin boundary and version SELECT/INSERT privilege",
+      "seconds": "0.454"
+    },
+    {
+      "name": "template condition definition rejection",
+      "status": "PASS",
+      "detail": "unknown rule source, ordered comparison on SELECT and reserved system key reject400 without config mutation",
+      "seconds": "0.233"
+    },
+    {
+      "name": "dynamic values and conditional exact-field errors",
+      "status": "PASS",
+      "detail": "partial draft allowed; submit-required errors; numeric precision/impossible date/unknown select/key rejected; location condition requires proof",
+      "seconds": "1.713"
+    },
+    {
+      "name": "custom attachment formal mapping and snapshot",
+      "status": "PASS",
+      "detail": "real uploaded CUSTOM_FIELD validates attachment key; formal custom values and proof field preserved; no expense/quote target; two nodes and immutable definition snapshot",
+      "seconds": "0.926"
+    },
+    {
+      "name": "template old versions disable and manual compatibility",
+      "status": "PASS",
+      "detail": "v2 publication keeps v1 immutable; disable rejects create/submit but allows owner old draft save/read; enable submits old v1 without implicit migration",
+      "seconds": "1.373"
+    },
+    {
+      "name": "explicit terminal application copy and template confirmation",
+      "status": "PASS",
+      "detail": "withdrawn/rejected same-version and explicitly confirmed cross-version copies make new replay-safe drafts, preserve compatible values and new bindings sharing fileId; GET metadata; unconfirmed409/outsider404; source unchanged",
+      "seconds": "1.602"
+    }
+  ],
+  "passed_check_count": 17,
+  "failed_check_count": 0,
+  "jar_sha256": "8e22937e519e1d4ffc5909384bc9096ec7a247e09c75c04153abdcb6f204e3df",
+  "migration_sha256": {
+    "V1__task02_baseline_schema.sql": "94026f8cbc5f61ef5bb38f76aae95cb6bd268107c3dd856b814a054a06a026b4",
+    "V2__task02_base_seed.sql": "fdbaf35cf4d01ce00b6edb1925e9b33b7feb673534307c65340d71a0bd2bf542",
+    "V3__task02_runtime_grants.sql": "9fb70d3dee5fbc6561d2ababf9ef2d213d382944a9c5ba185710591dea959bbd",
+    "V4__engineering_file_lifecycle.sql": "b23c43a8bcf6441e23e1a60b6058d95a9331d2e84996fdc58ff5909f3a4450d4",
+    "V5__task06_file_integrity_cleanup.sql": "3219c44278cbc894faf0a1879a7553e61246271c3544ba2f9ba4205510bbbb70",
+    "V6__task09_workflow.sql": "cf862302873802553037865a5f19d04e4b5e9e27bb8afd57b58c5847cb08c869",
+    "V7__task10_templates.sql": "79c5abc7464b99e48a910999d09d4a335a551af6932ac5d14ff85402ca793c92"
+  },
+  "mysql_image": "mysql:8.4.7@sha256:0426ec38c7a10aa45ba383887df7878f74ee70e2fd589c7b69207f3577901903",
+  "http_requests": 176,
+  "success_envelopes_checked": 146,
+  "application_starts": 1,
+  "jvm_timezone": "Asia/Shanghai",
+  "runtime_database_account": "approval_app",
+  "credentials_recorded": false,
+  "jar_execution": "one frozen private copy; no Maven during verification",
+  "scope": "TASK09/10 implemented APIs only; not full system acceptance"
+}

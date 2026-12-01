@@ -303,14 +303,14 @@ public class TemplateService {
         CustomSchemaValidator.fail("definition.nodes", "Department primary and backup must differ");
       Long valid =
           jdbc.queryForObject(
-              "SELECT COUNT(*) FROM `user` u WHERE u.id=? AND u.department_id=? AND u.status='ACTIVE' AND u.must_change_password=0 AND EXISTS (SELECT 1 FROM user_role ur JOIN role r ON r.id=ur.role_id WHERE ur.user_id=u.id AND r.code='DEPT_HEAD')",
+              "SELECT COUNT(*) FROM `user` u WHERE u.id=? AND u.department_id=? AND u.status='ACTIVE' AND u.must_change_password=0",
               Long.class,
               backup,
               department);
       if (valid == null || valid == 0)
         CustomSchemaValidator.fail(
             "definition.nodes",
-            "Applicable department requires an eligible backup department head");
+            "Applicable department requires an active local backup with no required password change");
     }
   }
 

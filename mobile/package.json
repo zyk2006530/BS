@@ -15,7 +15,7 @@
     "lint": "eslint . --max-warnings 0",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "test": "node --experimental-strip-types --test tests/health.test.ts tests/templates.test.ts",
+    "test": "node --experimental-strip-types --test tests/health.test.ts tests/templates.test.ts tests/business.test.ts",
     "check": "npm run format:check && npm run lint && npm run typecheck && npm test && npm run build"
   },
   "dependencies": {

@@ -25,13 +25,13 @@
 
 - 先读关联需求及 PDF 章节，确认任务依赖已完成，不能把“文档写好了”当作前序业务实现完成。
 - 在任务中写清拟修改目录、异常路径和对应 T 编号；实现采用测试先行或同步编写测试。
-- 涉及自定义表单/流程执行的任务由学生本人完成；AI 只处理规格与非执行型验收说明。
+- 涉及自定义表单/流程执行的任务由学生本人完成；AI 默认只处理规格与非执行型验收说明；学生对既有实现的本轮定点修复授权及边界见[复核记录](<task0910-validation.md>)。
 - 实现后使用对应环境执行验证，保存构建标识、输入、响应、数据库核对和证据，再更新任务和测试状态。
 - 同步修改[任务文档](<tasks.md>)与[机器清单](<manifest.json>)，运行[检查器](<../../scripts/verify_specs.py>)及其[单元测试](<../../tests/test_verify_specs.py>)。
 
 ## 当前状态与检查范围
 
-`TASK-00`、`TASK-02`、`TASK-03`、`TASK-04`、`TASK-05` 已完成；`TASK-01` 为 `in_progress`，其未满足条件见 [TASK-01 记录](<task-01-validation.md>)。TASK-02 基础迁移保留[历史记录](<task-02-validation.md>)，V4 文件生命周期的空库、旧库升级和约束门禁已另行验证，见[工程增量记录](<engineering-validation.md>)；没有改动 V1—V3。TASK-03 身份后端的历史26项Java/HTTP测试与11组真实MySQL验证见[身份验证记录](<task03-validation.md>)。本轮 TASK-04/05 组织授权及公共草稿完成72项Java/HTTP回归与11组真实MySQL验证，见[本轮记录](<task0405-validation.md>)、[管理接口](<organization-api.md>)和[草稿公共写协议](<draft-write-protocol.md>)。TASK-06—TASK-15 仍为 `planned`，T01—T22 保持 `NOT_RUN`。这些局部完成不代表 UI、附件 API、正式业务正文、审批闭环、真机、生产 HTTPS、性能或整体备份恢复已经验收；学生模板/流程模块未生成实现。
+`TASK-00`、`TASK-02`—`TASK-09` 已完成；`TASK-01`、`TASK-10` 为 `in_progress`，`TASK-11`—`TASK-15` 为 `planned`。TASK-06/07/08 的附件与固定业务验证见[历史记录](<task060708-validation.md>)。学生已在 `task10` 提交流程和模板实现，当前复核包含四项缺陷修复、214项后端/34项Web/27项小程序测试及17组真实MySQL/HTTP检查，见[TASK-09/10记录](<task0910-validation.md>)和[原始结果](<../../backend/evidence/task0910-review-fixes-mysql.json>)。TASK-10尚缺真实管理页配置及两端交互验收；T01—T22仍为 `NOT_RUN`。真机、SMTP、生产HTTPS、完整部署恢复和性能不据局部通过宣称完成。历史记录按其日期阅读，不把旧“尚未实现”当作当前代码状态。
 
 检查器只保证本轮受管文档的 PDF 指纹、编号覆盖、依赖无环、状态、证据路径和本地链接一致，不证明规格内容全面正确，更不执行业务验收。它不会递归校验历史材料中的仓库外课件或旧交付链接。通过 `--source-pdf` 可以额外核对用户指定的外部原件；不指定时只核对仓库副本，便于克隆后运行。
 

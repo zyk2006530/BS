@@ -1,4 +1,44 @@
-# TASK-01/02/03 开发部署配置
+# 本机开发部署与 TASK15 验证
+
+## 2026-12-01 当前验证结论（先读）
+
+本页后半部的 TASK-01/02/03 骨架说明保留为历史配置依据；其中“审批 API 尚未实现”等叙述不是当前代码结论。现在 `db` profile 已加载身份、业务、流程、附件、通知和统计，不存在另一个需要打开的业务 profile。健康控制器仍返回 `UP/SKELETON/businessReady=false`，探针与真实实现一致，不能把健康检查当作业务就绪证明。
+
+- Docker Engine **29.9.3**、Compose **v5.7.0** 可用。使用随机 `approval-task15-<10位随机十六进制>` 项目、临时随机凭据、独立卷、随机回环 Web 端口执行了 `config --quiet`。
+- 完整 `build` 已实际尝试，但固定 Temurin 镜像的 Docker Hub OAuth 请求超时：`failed to fetch oauth token: Post "https://auth.docker.io/token": dial tcp 199.59.148.246:443: connectex: A connection attempt failed`。未替换未审查镜像/摘要、未改 Docker/用户网络配置。**完整 Compose 启动、迁移门禁、Nginx 后业务 HTTP、恢复后鉴权附件下载尚未通过**，原始状态见[完整栈尝试](<../backend/evidence/task15-compose.json>)。不能用以下冷备测试将 T15 升为 PASS。
+- 固定 MySQL/Nginx 镜像本地已有，因此另做了真实 Docker **下层冷备恢复验证**：独立 MySQL 写入测试 SQL 行，私有卷写入32字节测试文件；停止该项目 MySQL 后同批归档两个卷；恢复到第二随机项目的空卷，重新启动 MySQL，SQL 行及文件逐字节一致。文件 SHA-256 为 `c73d7e5bb0b79dc84a965a4d4c356fd1b850b435a86af16887cf9d5031adb904`。这是卷内读取，**不是业务附件 HTTP 下载**。批次/摘要/清理结果见[冷备实测](<../backend/evidence/task15-cold-volumes.json>)。
+- 现有 `NotificationMaintenance.setPaused`、`FileMaintenance.setPaused` 只有 Java 内部入口；没有外部协调器阻断所有写入/上传及等待所有实例在途操作。因此这里只提供**全停应用和 MySQL后的离线冷备**；在线维护备份仍未完成，不以租约过期替代结束证明。完整栈脚本还要求停应用后数据库 `mail_delivery` 的 `PROCESSING` 为零，不满足即中止。
+- 生产 HTTPS、合法域名、SMTP 外部送达、真机、10000单/20VU性能均为 `NOT_RUN`，没有伪造完成结论。
+
+### 可重复运行的隔离验证
+
+已有 jar/dist 后运行，不调用 Maven，不读取 `deploy/.env` 或用户凭据：
+
+```powershell
+python scripts/verify_task15_compose.py
+# 镜像可用后才有机会执行完整栈业务、重启、离线成组恢复及鉴权下载；当前网络阻断。
+python scripts/verify_task15_cold_volumes.py
+# 仅 MySQL SQL 行与私有卷字节的真实冷备回环，不是完整业务验收。
+python -m unittest discover -s tests -p test_task15_backup.py -v
+```
+
+脚本会删除**自己创建**的随机项目容器、网络、卷及临时目录；不删除用户或生产数据。隔离测试的归档也随临时目录清理，只保留不含凭据的 JSON 证据。生产绝不能照抄测试脚本的 `down --volumes`。
+
+### 离线批次工具的安全约束
+
+[离线工具](<../scripts/task15_offline_backup.py>) 是隔离实验用的 fail-closed 基础设施，尚不是任意生产项目备份命令。仅允许上述随机项目名：
+
+1. 全部 Compose 容器必须 `exited/created`，两个卷的 Compose 项目标签匹配；任何运行容器（包括不属于项目的容器）挂载任一卷时拒绝。冷备要求 MySQL 也停止。必须先在受控窗口撤入口、等待应用结束、停止所有应用实例，不能有外部写卷者；检查无法消除有管理权人员同时启动容器的竞争，操作期间必须独占该隔离项目。
+2. 使用固定 Nginx 的 `tar` 工具，无网络、源卷只读；不在宿主机解压归档。数据库与附件各一份 tar，同批记录长度、SHA-256、迁移版本及精确 MySQL 镜像；最后写 `COMPLETE`，不完整批次不可用。真实冷备下层测试无 Flyway，所以证据明确标注“不主张迁移验证”。
+3. 恢复先核对整批标记、格式、精确 MySQL 镜像、每个归档长度/摘要，再验证**两个目标卷都为空**，之后才写卷。不自动覆盖、清空或删除目标；恢复失败或成功都不自动启动应用。
+4. `COMPLETE` 与摘要只检查完整性，不是签名或来源认证。只恢复可信、受限存储的批次，归档含数据库/私有文件，须外部加密和权限保护且绝不入 Git；不接受攻击者可写入的归档。冷物理备份仅允许这里锁定的 MySQL 版本，不作跨版本迁移。
+5. [12项安全单测](<../tests/test_task15_backup.py>) 覆盖缺完成标记、坏摘要、错镜像、缺归档、不安全项目名、项目运行/外部运行挂载、非空目标、整批先验及不自动启动。模拟 Docker 的单测不是容器实测；真实冷备结果单列。
+
+工具提供 `validate <batch-dir>`、`restore <batch-dir> --project <isolated-project>`；备份由验证脚本调用 `backup(project, folder, migrations)`，因为迁移元数据应在停数据库之前由受控协调器采集，不能凭空填写生产版本。完整栈验证脚本在网络恢复前整体业务分支尚未执行，不能把代码存在写作功能已验收。
+
+---
+
+# TASK-01/02/03 开发部署配置（历史说明）
 
 这是三常驻服务加一次性迁移作业的开发配置，不是完成的审批产品。TASK-03 已提供身份/资料 API，调用和凭据协议见[后端说明](<../backend/README.md>)。健康接口仍为 `GET /api/v1/health`，预期为 `{"status":"UP","stage":"SKELETON","businessReady":false}`；`status=UP` 只说明进程及骨架接口能回应，`businessReady=false` 明确完整审批 API 尚未就绪。MySQL ping 也只检查进程，不证明迁移、权限或业务数据正确。
 

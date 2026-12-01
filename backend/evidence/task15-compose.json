@@ -1,0 +1,21 @@
+{
+  "scope": "isolated local HTTP Compose; not production HTTPS or online maintenance",
+  "jarSha256": "1258dd4b314fc09e01e837ed2ba8a5815df75ab6b13758bbb45dc36a04b4f1f0",
+  "checks": [
+    "nonempty temporary environment config accepted"
+  ],
+  "project": "approval-task15-25db8a9752",
+  "status": "INCOMPLETE",
+  "error": "command failed; raw command/output withheld",
+  "diagnosticFollowup": {
+    "dockerEngine": "29.9.3",
+    "dockerCompose": "v5.7.0",
+    "backendImage": "eclipse-temurin:17.0.17_10-jdk-jammy@sha256:73c73439d25b953b34e0065172ad8ce01bea5bc8fc25158f0eeecb4c06d14fed",
+    "buildError": "failed to fetch oauth token: Post \"https://auth.docker.io/token\": dial tcp 199.59.148.246:443: connectex: A connection attempt failed because the connected party did not properly respond after a period of time, or established connection failed because connected host has failed to respond.",
+    "frontend": "locked nginx metadata resolved, frontend build canceled after backend failure",
+    "fullStackHttp": "NOT_RUN",
+    "authenticatedAttachmentRestoreDownload": "NOT_RUN",
+    "onlineMaintenanceBackup": "NOT_IMPLEMENTED: no external all-instance write/upload/task admission barrier"
+  },
+  "cleanup": "isolated project containers/networks/volumes removed"
+}

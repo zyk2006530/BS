@@ -170,6 +170,16 @@ export function validDate(value: string): boolean {
     !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value
   );
 }
+export function formValues(
+  source: Record<string, string> = {},
+): Record<string, string> {
+  return Object.assign(Object.create(null) as Record<string, string>, source);
+}
+function fieldValue(values: Record<string, string>, key: string): string {
+  return Object.prototype.hasOwnProperty.call(values, key)
+    ? (values[key] ?? '')
+    : '';
+}
 export function requiredField(
   field: Field,
   d: Definition,
@@ -181,8 +191,8 @@ export function requiredField(
       (r) =>
         r.fieldKey === field.key &&
         r.conditions.every((c) => {
-          const value = values[c.fieldKey];
-          if (value === undefined || value === '') return false;
+          const value = fieldValue(values, c.fieldKey);
+          if (value === '') return false;
           const source = d.fields.find((f) => f.key === c.fieldKey);
           if (!source || source.type === 'ATTACHMENT') return false;
           if (
@@ -227,7 +237,7 @@ export function formErrors(
   const errors: string[] = [];
   if (d.schemaVersion !== 1) return ['不支持的结构版本，禁止提交'];
   for (const f of d.fields) {
-    const v = values[f.key] ?? '';
+    const v = fieldValue(values, f.key);
     const count = bindings.filter((b) => b.fieldKey === f.key).length;
     if (
       complete &&

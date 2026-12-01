@@ -1,0 +1,1025 @@
+{
+  "task": "TASK-15 performance",
+  "generated_at": "2026-12-01T06:47:17.954732+00:00",
+  "verdict": "PARTIAL_NOT_FULL_ACCEPTANCE",
+  "engine": "Python stdlib ThreadPoolExecutor closed-loop; k6 unavailable in PATH",
+  "configuration": {
+    "warmup": 2.0,
+    "duration": 3.0,
+    "vus": 2,
+    "modes": [
+      "read",
+      "submit",
+      "approve"
+    ],
+    "json_out": "backend\\evidence\\task15-performance-smoke.json"
+  },
+  "mysql_image": "mysql:8.4.7@sha256:0426ec38c7a10aa45ba383887df7878f74ee70e2fd589c7b69207f3577901903",
+  "runtime_database_account": "approval_app",
+  "credentials_recorded": false,
+  "environment": {
+    "os": "Windows-11-10.0.26100-SP0",
+    "architecture": "AMD64",
+    "logical_cpu_count": 16,
+    "network": "127.0.0.1 native Java HTTP; Docker published MySQL port; no TLS/frontend/reverse-proxy",
+    "host_is_shared": true,
+    "contention_note": "Other agents may run containers/JVM/builds concurrently; not a dedicated acceptance machine"
+  },
+  "gaps": [
+    "k6 engine not used",
+    "synthetic historical snapshot IDs/demographics; not full production data fidelity",
+    "only TRAVEL measured submit/approve, not four-type write acceptance",
+    "attachment latency independent test not run",
+    "20 submissions with configuration publication/reassignment competition not run",
+    "no three-service HTTPS deployment performance claim"
+  ],
+  "phases": [
+    {
+      "phase": "read.warmup",
+      "configured_seconds": 2.0,
+      "elapsed_seconds": 2.0609094999963418,
+      "vus": 2,
+      "categories": {
+        "read.authorized": {
+          "requests": 4,
+          "errors": 0,
+          "error_rate": 0.0,
+          "statuses": {
+            "200": 4
+          },
+          "p50_ms_all_responses": 284.84,
+          "p95_ms_all_responses": 352.991,
+          "max_ms": 352.991,
+          "requests_per_second": 1.940890660170716,
+          "http_409": 0,
+          "http_503": 0
+        },
+        "read.detail": {
+          "requests": 4,
+          "errors": 0,
+          "error_rate": 0.0,
+          "statuses": {
+            "200": 4
+          },
+          "p50_ms_all_responses": 44.969,
+          "p95_ms_all_responses": 62.285,
+          "max_ms": 62.285,
+          "requests_per_second": 1.940890660170716,
+          "http_409": 0,
+          "http_503": 0
+        },
+        "read.handled": {
+          "requests": 3,
+          "errors": 0,
+          "error_rate": 0.0,
+          "statuses": {
+            "200": 3
+          },
+          "p50_ms_all_responses": 129.689,
+          "p95_ms_all_responses": 195.518,
+          "max_ms": 195.518,
+          "requests_per_second": 1.455667995128037,
+          "http_409": 0,
+          "http_503": 0
+        },
+        "read.mine": {
+          "requests": 4,
+          "errors": 0,
+          "error_rate": 0.0,
+          "statuses": {
+            "200": 4
+          },
+          "p50_ms_all_responses": 110.799,
+          "p95_ms_all_responses": 121.359,
+          "max_ms": 121.359,
+          "requests_per_second": 1.940890660170716,
+          "http_409": 0,
+          "http_503": 0
+        },
+        "read.notifications": {
+          "requests": 3,
+          "errors": 0,
+          "error_rate": 0.0,
+          "statuses": {
+            "200": 3
+          },
+          "p50_ms_all_responses": 57.944,
+          "p95_ms_all_responses": 72.031,
+          "max_ms": 72.031,
+          "requests_per_second": 1.455667995128037,
+          "http_409": 0,
+          "http_503": 0
+        },
+        "read.statistics": {
+          "requests": 3,
+          "errors": 0,
+          "error_rate": 0.0,
+          "statuses": {
+            "200": 3
+          },
+          "p50_ms_all_responses": 87.669,
+          "p95_ms_all_responses": 89.185,
+          "max_ms": 89.185,
+          "requests_per_second": 1.455667995128037,
+          "http_409": 0,
+          "http_503": 0
+        },
+        "read.sync": {
+          "requests": 3,
+          "errors": 0,
+          "error_rate": 0.0,
+          "statuses": {
+            "200": 3
+          },
+          "p50_ms_all_responses": 100.387,
+          "p95_ms_all_responses": 124.251,
+          "max_ms": 124.251,
+          "requests_per_second": 1.455667995128037,
+          "http_409": 0,
+          "http_503": 0
+        },
+        "read.tasks": {
+          "requests": 4,
+          "errors": 0,
+          "error_rate": 0.0,
+          "statuses": {
+            "200": 4
+          },
+          "p50_ms_all_responses": 209.043,
+          "p95_ms_all_responses": 228.576,
+          "max_ms": 228.576,
+          "requests_per_second": 1.940890660170716,
+          "http_409": 0,
+          "http_503": 0
+        },
+        "read.workflow": {
+          "requests": 3,
+          "errors": 0,
+          "error_rate": 0.0,
+          "statuses": {
+            "200": 3
+          },
+          "p50_ms_all_responses": 57.44,
+          "p95_ms_all_responses": 63.497,
+          "max_ms": 63.497,
+          "requests_per_second": 1.455667995128037,
+          "http_409": 0,
+          "http_503": 0
+        }
+      },
+      "requests": 31
+    },
+    {
+      "phase": "read.measurement",
+      "configured_seconds": 3.0,
+      "elapsed_seconds": 3.123879500082694,
+      "vus": 2,
+      "categories": {
+        "read.authorized": {
+          "requests": 6,
+          "errors": 0,
+          "error_rate": 0.0,
+          "statuses": {
+            "200": 6
+          },
+          "p50_ms_all_responses": 290.616,
+          "p95_ms_all_responses": 326.442,
+          "max_ms": 326.442,
+          "requests_per_second": 1.9206886820830222,
+          "http_409": 0,
+          "http_503": 0
+        },
+        "read.detail": {
+          "requests": 6,
+          "errors": 0,
+          "error_rate": 0.0,
+          "statuses": {
+            "200": 6
+          },
+          "p50_ms_all_responses": 44.549,
+          "p95_ms_all_responses": 60.784,
+          "max_ms": 60.784,
+          "requests_per_second": 1.9206886820830222,
+          "http_409": 0,
+          "http_503": 0
+        },
+        "read.handled": {
+          "requests": 6,
+          "errors": 0,
+          "error_rate": 0.0,
+          "statuses": {
+            "200": 6
+          },
+          "p50_ms_all_responses": 128.686,
+          "p95_ms_all_responses": 187.31,
+          "max_ms": 187.31,
+          "requests_per_second": 1.9206886820830222,
+          "http_409": 0,
+          "http_503": 0
+        },
+        "read.mine": {
+          "requests": 6,
+          "errors": 0,
+          "error_rate": 0.0,
+          "statuses": {
+            "200": 6
+          },
+          "p50_ms_all_responses": 108.115,
+          "p95_ms_all_responses": 113.896,
+          "max_ms": 113.896,
+          "requests_per_second": 1.9206886820830222,
+          "http_409": 0,
+          "http_503": 0
+        },
+        "read.notifications": {
+          "requests": 5,
+          "errors": 0,
+          "error_rate": 0.0,
+          "statuses": {
+            "200": 5
+          },
+          "p50_ms_all_responses": 47.26,
+          "p95_ms_all_responses": 58.31,
+          "max_ms": 58.31,
+          "requests_per_second": 1.6005739017358518,
+          "http_409": 0,
+          "http_503": 0
+        },
+        "read.statistics": {
+          "requests": 5,
+          "errors": 0,
+          "error_rate": 0.0,
+          "statuses": {
+            "200": 5
+          },
+          "p50_ms_all_responses": 86.807,
+          "p95_ms_all_responses": 97.145,
+          "max_ms": 97.145,
+          "requests_per_second": 1.6005739017358518,
+          "http_409": 0,
+          "http_503": 0
+        },
+        "read.sync": {
+          "requests": 5,
+          "errors": 0,
+          "error_rate": 0.0,
+          "statuses": {
+            "200": 5
+          },
+          "p50_ms_all_responses": 88.753,
+          "p95_ms_all_responses": 111.119,
+          "max_ms": 111.119,
+          "requests_per_second": 1.6005739017358518,
+          "http_409": 0,
+          "http_503": 0
+        },
+        "read.tasks": {
+          "requests": 6,
+          "errors": 0,
+          "error_rate": 0.0,
+          "statuses": {
+            "200": 6
+          },
+          "p50_ms_all_responses": 198.208,
+          "p95_ms_all_responses": 247.198,
+          "max_ms": 247.198,
+          "requests_per_second": 1.9206886820830222,
+          "http_409": 0,
+          "http_503": 0
+        },
+        "read.workflow": {
+          "requests": 6,
+          "errors": 1,
+          "error_rate": 0.16666666666666666,
+          "statuses": {
+            "200": 5,
+            "404": 1
+          },
+          "p50_ms_all_responses": 54.84,
+          "p95_ms_all_responses": 70.672,
+          "max_ms": 70.672,
+          "requests_per_second": 1.9206886820830222,
+          "http_409": 0,
+          "http_503": 0
+        }
+      },
+      "requests": 51
+    },
+    {
+      "phase": "submit.warmup",
+      "configured_seconds": 2.0,
+      "elapsed_seconds": 2.191676800022833,
+      "vus": 2,
+      "categories": {
+        "setup.create": {
+          "requests": 20,
+          "errors": 0,
+          "error_rate": 0.0,
+          "statuses": {
+            "201": 20
+          },
+          "p50_ms_all_responses": 54.012,
+          "p95_ms_all_responses": 74.662,
+          "max_ms": 76.809,
+          "requests_per_second": 9.125433092959527,
+          "http_409": 0,
+          "http_503": 0
+        },
+        "setup.save": {
+          "requests": 20,
+          "errors": 0,
+          "error_rate": 0.0,
+          "statuses": {
+            "200": 20
+          },
+          "p50_ms_all_responses": 61.616,
+          "p95_ms_all_responses": 75.167,
+          "max_ms": 79.982,
+          "requests_per_second": 9.125433092959527,
+          "http_409": 0,
+          "http_503": 0
+        },
+        "submit": {
+          "requests": 20,
+          "errors": 0,
+          "error_rate": 0.0,
+          "statuses": {
+            "200": 20
+          },
+          "p50_ms_all_responses": 95.34,
+          "p95_ms_all_responses": 124.637,
+          "max_ms": 126.321,
+          "requests_per_second": 9.125433092959527,
+          "http_409": 0,
+          "http_503": 0
+        }
+      },
+      "requests": 60
+    },
+    {
+      "phase": "submit.measurement",
+      "configured_seconds": 3.0,
+      "elapsed_seconds": 3.0801466000266373,
+      "vus": 2,
+      "categories": {
+        "setup.create": {
+          "requests": 27,
+          "errors": 0,
+          "error_rate": 0.0,
+          "statuses": {
+            "201": 27
+          },
+          "p50_ms_all_responses": 64.635,
+          "p95_ms_all_responses": 91.434,
+          "max_ms": 108.711,
+          "requests_per_second": 8.765816536059193,
+          "http_409": 0,
+          "http_503": 0
+        },
+        "setup.save": {
+          "requests": 27,
+          "errors": 0,
+          "error_rate": 0.0,
+          "statuses": {
+            "200": 27
+          },
+          "p50_ms_all_responses": 64.743,
+          "p95_ms_all_responses": 87.699,
+          "max_ms": 97.627,
+          "requests_per_second": 8.765816536059193,
+          "http_409": 0,
+          "http_503": 0
+        },
+        "submit": {
+          "requests": 25,
+          "errors": 0,
+          "error_rate": 0.0,
+          "statuses": {
+            "200": 25
+          },
+          "p50_ms_all_responses": 100.728,
+          "p95_ms_all_responses": 126.698,
+          "max_ms": 131.096,
+          "requests_per_second": 8.116496792647402,
+          "http_409": 0,
+          "http_503": 0
+        }
+      },
+      "requests": 79
+    },
+    {
+      "phase": "approve.warmup",
+      "configured_seconds": 2.0,
+      "elapsed_seconds": 2.0556190001079813,
+      "vus": 2,
+      "categories": {
+        "approve.final": {
+          "requests": 9,
+          "errors": 0,
+          "error_rate": 0.0,
+          "statuses": {
+            "200": 9
+          },
+          "p50_ms_all_responses": 105.152,
+          "p95_ms_all_responses": 119.74,
+          "max_ms": 119.74,
+          "requests_per_second": 4.378243244262303,
+          "http_409": 0,
+          "http_503": 0
+        },
+        "approve.first": {
+          "requests": 10,
+          "errors": 0,
+          "error_rate": 0.0,
+          "statuses": {
+            "200": 10
+          },
+          "p50_ms_all_responses": 76.076,
+          "p95_ms_all_responses": 110.166,
+          "max_ms": 110.166,
+          "requests_per_second": 4.864714715847004,
+          "http_409": 0,
+          "http_503": 0
+        },
+        "setup.create": {
+          "requests": 10,
+          "errors": 0,
+          "error_rate": 0.0,
+          "statuses": {
+            "201": 10
+          },
+          "p50_ms_all_responses": 59.317,
+          "p95_ms_all_responses": 105.455,
+          "max_ms": 105.455,
+          "requests_per_second": 4.864714715847004,
+          "http_409": 0,
+          "http_503": 0
+        },
+        "setup.save": {
+          "requests": 10,
+          "errors": 0,
+          "error_rate": 0.0,
+          "statuses": {
+            "200": 10
+          },
+          "p50_ms_all_responses": 67.687,
+          "p95_ms_all_responses": 85.099,
+          "max_ms": 85.099,
+          "requests_per_second": 4.864714715847004,
+          "http_409": 0,
+          "http_503": 0
+        },
+        "setup.submit": {
+          "requests": 10,
+          "errors": 0,
+          "error_rate": 0.0,
+          "statuses": {
+            "200": 10
+          },
+          "p50_ms_all_responses": 98.933,
+          "p95_ms_all_responses": 143.027,
+          "max_ms": 143.027,
+          "requests_per_second": 4.864714715847004,
+          "http_409": 0,
+          "http_503": 0
+        }
+      },
+      "requests": 49
+    },
+    {
+      "phase": "approve.measurement",
+      "configured_seconds": 3.0,
+      "elapsed_seconds": 3.040963300038129,
+      "vus": 2,
+      "categories": {
+        "approve.final": {
+          "requests": 16,
+          "errors": 0,
+          "error_rate": 0.0,
+          "statuses": {
+            "200": 16
+          },
+          "p50_ms_all_responses": 73.492,
+          "p95_ms_all_responses": 98.73,
+          "max_ms": 98.73,
+          "requests_per_second": 5.26149065981802,
+          "http_409": 0,
+          "http_503": 0
+        },
+        "approve.first": {
+          "requests": 16,
+          "errors": 0,
+          "error_rate": 0.0,
+          "statuses": {
+            "200": 16
+          },
+          "p50_ms_all_responses": 80.482,
+          "p95_ms_all_responses": 111.294,
+          "max_ms": 111.294,
+          "requests_per_second": 5.26149065981802,
+          "http_409": 0,
+          "http_503": 0
+        },
+        "setup.create": {
+          "requests": 17,
+          "errors": 0,
+          "error_rate": 0.0,
+          "statuses": {
+            "201": 17
+          },
+          "p50_ms_all_responses": 56.531,
+          "p95_ms_all_responses": 73.094,
+          "max_ms": 73.094,
+          "requests_per_second": 5.590333826056646,
+          "http_409": 0,
+          "http_503": 0
+        },
+        "setup.save": {
+          "requests": 17,
+          "errors": 0,
+          "error_rate": 0.0,
+          "statuses": {
+            "200": 17
+          },
+          "p50_ms_all_responses": 54.085,
+          "p95_ms_all_responses": 74.817,
+          "max_ms": 74.817,
+          "requests_per_second": 5.590333826056646,
+          "http_409": 0,
+          "http_503": 0
+        },
+        "setup.submit": {
+          "requests": 16,
+          "errors": 0,
+          "error_rate": 0.0,
+          "statuses": {
+            "200": 16
+          },
+          "p50_ms_all_responses": 99.487,
+          "p95_ms_all_responses": 158.617,
+          "max_ms": 158.617,
+          "requests_per_second": 5.26149065981802,
+          "http_409": 0,
+          "http_503": 0
+        }
+      },
+      "requests": 82
+    }
+  ],
+  "seed": {
+    "applications": 10000,
+    "distribution": [
+      [
+        "1",
+        "CUSTOM",
+        "DRAFT",
+        "2"
+      ],
+      [
+        "1",
+        "CUSTOM",
+        "IN_REVIEW",
+        "1"
+      ],
+      [
+        "1",
+        "CUSTOM",
+        "REJECTED",
+        "1"
+      ],
+      [
+        "1",
+        "CUSTOM",
+        "WITHDRAWN",
+        "666"
+      ],
+      [
+        "1",
+        "PURCHASE",
+        "IN_REVIEW",
+        "1334"
+      ],
+      [
+        "1",
+        "REIMBURSEMENT",
+        "IN_REVIEW",
+        "668"
+      ],
+      [
+        "1",
+        "REIMBURSEMENT",
+        "WITHDRAWN",
+        "1"
+      ],
+      [
+        "1",
+        "TRAVEL",
+        "APPROVED",
+        "668"
+      ],
+      [
+        "1",
+        "TRAVEL",
+        "IN_REVIEW",
+        "2"
+      ],
+      [
+        "1",
+        "TRAVEL",
+        "REJECTED",
+        "1"
+      ],
+      [
+        "1",
+        "TRAVEL",
+        "WITHDRAWN",
+        "1"
+      ],
+      [
+        "2",
+        "CUSTOM",
+        "IN_REVIEW",
+        "665"
+      ],
+      [
+        "2",
+        "PURCHASE",
+        "IN_REVIEW",
+        "666"
+      ],
+      [
+        "2",
+        "TRAVEL",
+        "IN_REVIEW",
+        "665"
+      ],
+      [
+        "2",
+        "TRAVEL",
+        "REJECTED",
+        "666"
+      ],
+      [
+        "2",
+        "TRAVEL",
+        "WITHDRAWN",
+        "666"
+      ],
+      [
+        "3",
+        "CUSTOM",
+        "REJECTED",
+        "665"
+      ],
+      [
+        "3",
+        "REIMBURSEMENT",
+        "IN_REVIEW",
+        "666"
+      ],
+      [
+        "3",
+        "REIMBURSEMENT",
+        "WITHDRAWN",
+        "665"
+      ],
+      [
+        "3",
+        "TRAVEL",
+        "APPROVED",
+        "666"
+      ],
+      [
+        "3",
+        "TRAVEL",
+        "IN_REVIEW",
+        "665"
+      ]
+    ],
+    "flow_instances": "9998",
+    "instance_nodes": "22663",
+    "provenance": "Synthetic SQL clones of actual HTTP-created regression samples; rows retain source JSON snapshot identities, same owner and assigned approvers. Department snapshots redistributed across three departments. Not 10,000 successful submissions and not full production demographics."
+  },
+  "migration_history": [
+    [
+      "1",
+      "1"
+    ],
+    [
+      "2",
+      "1"
+    ],
+    [
+      "3",
+      "1"
+    ],
+    [
+      "4",
+      "1"
+    ],
+    [
+      "5",
+      "1"
+    ],
+    [
+      "6",
+      "1"
+    ],
+    [
+      "7",
+      "1"
+    ],
+    [
+      "8",
+      "1"
+    ]
+  ],
+  "database_parameters": [
+    [
+      "innodb_buffer_pool_size",
+      "134217728"
+    ],
+    [
+      "innodb_lock_wait_timeout",
+      "50"
+    ],
+    [
+      "max_connections",
+      "151"
+    ],
+    [
+      "transaction_isolation",
+      "REPEATABLE-READ"
+    ],
+    [
+      "version",
+      "8.4.7"
+    ]
+  ],
+  "host_concurrent_containers_at_start": [
+    "approval-task15-ec4571ec81-mysql-1",
+    "approval-task15-performance-53538f4b"
+  ],
+  "mysql_status_before": [
+    [
+      "Innodb_row_lock_time",
+      "117"
+    ],
+    [
+      "Innodb_row_lock_waits",
+      "4"
+    ],
+    [
+      "Threads_connected",
+      "3"
+    ]
+  ],
+  "mysql_status_after": [
+    [
+      "Innodb_row_lock_time",
+      "1824"
+    ],
+    [
+      "Innodb_row_lock_waits",
+      "183"
+    ],
+    [
+      "Threads_connected",
+      "4"
+    ]
+  ],
+  "final_counts": [
+    [
+      "APPROVED",
+      "1359"
+    ],
+    [
+      "DRAFT",
+      "5"
+    ],
+    [
+      "IN_REVIEW",
+      "5378"
+    ],
+    [
+      "REJECTED",
+      "1333"
+    ],
+    [
+      "WITHDRAWN",
+      "1999"
+    ]
+  ],
+  "representative_explain": [
+    [
+      "1",
+      "SIMPLE",
+      "application",
+      "NULL",
+      "ref",
+      "idx_application_applicant",
+      "idx_application_applicant",
+      "8",
+      "const",
+      "5037",
+      "100.00",
+      "Backward index scan; Using index"
+    ]
+  ],
+  "threshold_results": {
+    "read.authorized": {
+      "target_p95_ms": 1000,
+      "latency_target_met": true,
+      "zero_errors": true,
+      "local_endpoint_pass": true
+    },
+    "read.detail": {
+      "target_p95_ms": 1000,
+      "latency_target_met": true,
+      "zero_errors": true,
+      "local_endpoint_pass": true
+    },
+    "read.handled": {
+      "target_p95_ms": 1000,
+      "latency_target_met": true,
+      "zero_errors": true,
+      "local_endpoint_pass": true
+    },
+    "read.mine": {
+      "target_p95_ms": 1000,
+      "latency_target_met": true,
+      "zero_errors": true,
+      "local_endpoint_pass": true
+    },
+    "read.notifications": {
+      "target_p95_ms": 1000,
+      "latency_target_met": true,
+      "zero_errors": true,
+      "local_endpoint_pass": true
+    },
+    "read.statistics": {
+      "target_p95_ms": 1000,
+      "latency_target_met": true,
+      "zero_errors": true,
+      "local_endpoint_pass": true
+    },
+    "read.sync": {
+      "target_p95_ms": 1000,
+      "latency_target_met": true,
+      "zero_errors": true,
+      "local_endpoint_pass": true
+    },
+    "read.tasks": {
+      "target_p95_ms": 1000,
+      "latency_target_met": true,
+      "zero_errors": true,
+      "local_endpoint_pass": true
+    },
+    "read.workflow": {
+      "target_p95_ms": 1000,
+      "latency_target_met": true,
+      "zero_errors": false,
+      "local_endpoint_pass": false
+    },
+    "submit": {
+      "target_p95_ms": 2000,
+      "latency_target_met": true,
+      "zero_errors": true,
+      "local_endpoint_pass": true
+    },
+    "approve.final": {
+      "target_p95_ms": 2000,
+      "latency_target_met": true,
+      "zero_errors": true,
+      "local_endpoint_pass": true
+    },
+    "approve.first": {
+      "target_p95_ms": 2000,
+      "latency_target_met": true,
+      "zero_errors": true,
+      "local_endpoint_pass": true
+    }
+  },
+  "baseline_checks": [
+    {
+      "name": "isolated latest migration and least privilege startup",
+      "status": "PASS",
+      "detail": "fresh real MySQL V1-latest; no demo users; SQL identities only; runtime approval_app rejects CREATE TABLE",
+      "seconds": "38.061"
+    },
+    {
+      "name": "policy publication and configuration version",
+      "status": "PASS",
+      "detail": "candidate+publication through HTTP with ordinary employee backup; manager self application uses backup and completes; stale config409; employee cannot manage policy",
+      "seconds": "2.291"
+    },
+    {
+      "name": "strict threshold boundary and frozen submission",
+      "status": "PASS",
+      "detail": "20000.00 and 20000.01 preview+submit freeze routes differing by exactly one enterprise node; draft removed",
+      "seconds": "2.498"
+    },
+    {
+      "name": "purchase reimbursement thresholds and formal mappings",
+      "status": "PASS",
+      "detail": "purchase/reimbursement5000.00 versus5000.01 routes; server frozen amounts; selected quotation and formal detail mappings persisted",
+      "seconds": "3.114"
+    },
+    {
+      "name": "submission idempotency and stale version",
+      "status": "PASS",
+      "detail": "two real parallel same-key submissions return identical200 with one instance/version; other-key stale409",
+      "seconds": "0.858"
+    },
+    {
+      "name": "submission atomic formal-row rollback",
+      "status": "PASS",
+      "detail": "late approval-record fault rolls back formal travel/flow/version/draft deletion; same-key retry recovers",
+      "seconds": "1.664"
+    },
+    {
+      "name": "quote attachment mapping rollback and recovery",
+      "status": "PASS",
+      "detail": "real uploaded quote evidence maps stable draft key to same-application formal FK; late failure restores key/null FK and deletes new formal rows; same-key recovers",
+      "seconds": "1.902"
+    },
+    {
+      "name": "waiting visibility and sequential approval",
+      "status": "PASS",
+      "detail": "WAITING assignee reads frozen body; outsider/admin cannot; each node approved separately and terminal has no active/waiting nodes",
+      "seconds": "2.345"
+    },
+    {
+      "name": "rejection withdrawal and terminal replay",
+      "status": "PASS",
+      "detail": "reject requires opinion and cancels remaining; withdraw terminal replay identical; new key stale conflict",
+      "seconds": "1.108"
+    },
+    {
+      "name": "approval optimistic concurrency",
+      "status": "PASS",
+      "detail": "two independent keys against one node/version: exactly one200 and one409, one history record",
+      "seconds": "1.070"
+    },
+    {
+      "name": "explicit reassignment and cancelled visibility",
+      "status": "PASS",
+      "detail": "WAITING/current handoff replay, preserved original snapshot, assignment increment and empty WAITING timers; old actor denied; cancelled future body access disappears",
+      "seconds": "2.933"
+    },
+    {
+      "name": "six-field template publication and immutability",
+      "status": "PASS",
+      "detail": "six field equipment template created disabled, HTTP publication enables immutable v1; employee/admin boundary and version SELECT/INSERT privilege",
+      "seconds": "0.447"
+    },
+    {
+      "name": "template condition definition rejection",
+      "status": "PASS",
+      "detail": "unknown rule source, ordered comparison on SELECT and reserved system key reject400 without config mutation",
+      "seconds": "0.236"
+    },
+    {
+      "name": "dynamic values and conditional exact-field errors",
+      "status": "PASS",
+      "detail": "partial draft allowed; submit-required errors; numeric precision/impossible date/unknown select/key rejected; location condition requires proof",
+      "seconds": "1.849"
+    },
+    {
+      "name": "custom attachment formal mapping and snapshot",
+      "status": "PASS",
+      "detail": "real uploaded CUSTOM_FIELD validates attachment key; formal custom values and proof field preserved; no expense/quote target; two nodes and immutable definition snapshot",
+      "seconds": "0.993"
+    },
+    {
+      "name": "template old versions disable and manual compatibility",
+      "status": "PASS",
+      "detail": "v2 publication keeps v1 immutable; disable rejects create/submit but allows owner old draft save/read; enable submits old v1 without implicit migration",
+      "seconds": "1.686"
+    },
+    {
+      "name": "explicit terminal application copy and template confirmation",
+      "status": "PASS",
+      "detail": "withdrawn/rejected same-version and explicitly confirmed cross-version copies make new replay-safe drafts, preserve compatible values and new bindings sharing fileId; GET metadata; unconfirmed409/outsider404; source unchanged",
+      "seconds": "1.853"
+    }
+  ],
+  "jar_sha256": "1258dd4b314fc09e01e837ed2ba8a5815df75ab6b13758bbb45dc36a04b4f1f0",
+  "migration_sha256": {
+    "V1__task02_baseline_schema.sql": "94026f8cbc5f61ef5bb38f76aae95cb6bd268107c3dd856b814a054a06a026b4",
+    "V2__task02_base_seed.sql": "fdbaf35cf4d01ce00b6edb1925e9b33b7feb673534307c65340d71a0bd2bf542",
+    "V3__task02_runtime_grants.sql": "9fb70d3dee5fbc6561d2ababf9ef2d213d382944a9c5ba185710591dea959bbd",
+    "V4__engineering_file_lifecycle.sql": "b23c43a8bcf6441e23e1a60b6058d95a9331d2e84996fdc58ff5909f3a4450d4",
+    "V5__task06_file_integrity_cleanup.sql": "3219c44278cbc894faf0a1879a7553e61246271c3544ba2f9ba4205510bbbb70",
+    "V6__task09_workflow.sql": "cf862302873802553037865a5f19d04e4b5e9e27bb8afd57b58c5847cb08c869",
+    "V7__task10_templates.sql": "79c5abc7464b99e48a910999d09d4a335a551af6932ac5d14ff85402ca793c92",
+    "V8__task11_mail_claim_fencing.sql": "51557ceaadaf08d26c2ca758f16ab8fbd43ad7ced5a3b2e123c4ef19d7f75ed2"
+  },
+  "request_count_including_setup": 528,
+  "finished_at": "2026-12-01T06:48:58.192416+00:00",
+  "cleanup": {
+    "java_stopped": true,
+    "container_removed": true,
+    "temporary_upload_directory": "removed on context exit"
+  }
+}

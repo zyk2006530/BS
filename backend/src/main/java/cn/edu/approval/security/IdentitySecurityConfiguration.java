@@ -84,6 +84,8 @@ public class IdentitySecurityConfiguration {
                     .permitAll()
                     .requestMatchers(org.springframework.http.HttpMethod.PATCH, "/api/v1/profile")
                     .permitAll()
+                    .requestMatchers(org.springframework.http.HttpMethod.PUT, "/api/v1/profile")
+                    .permitAll()
                     .requestMatchers(
                         "/api/v1/admin/**",
                         "/api/v1/applications",
@@ -91,6 +93,10 @@ public class IdentitySecurityConfiguration {
                         "/api/v1/tasks",
                         "/api/v1/tasks/**",
                         "/api/v1/handled",
+                        "/api/v1/statistics",
+                        "/api/v1/notification-sync",
+                        "/api/v1/notifications",
+                        "/api/v1/notifications/**",
                         "/api/v1/templates",
                         "/api/v1/templates/**",
                         "/api/v1/files",

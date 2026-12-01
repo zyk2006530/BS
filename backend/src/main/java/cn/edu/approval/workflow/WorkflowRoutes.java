@@ -72,7 +72,7 @@ public class WorkflowRoutes {
       String backup = id(text(d, "backupUserId"));
       if (primary.equals(backup)) throw routeFailure();
       person(primary, "DEPT_HEAD", dep);
-      person(backup, "DEPT_HEAD", dep);
+      assignee(backup, "DEPT_HEAD", dep);
     }
   }
 
@@ -153,7 +153,7 @@ public class WorkflowRoutes {
         chosen,
         primary,
         primary.equals(applicant) ? "PRIMARY_IS_APPLICANT" : "PRIMARY",
-        person(chosen, role, department));
+        assignee(chosen, role, department));
   }
 
   private Node node(
@@ -180,10 +180,16 @@ public class WorkflowRoutes {
     String a = id(text(p, "primaryUserId")), b = id(text(p, "backupUserId"));
     if (a.equals(b)) throw routeFailure();
     person(a, role, department);
-    person(b, role, department);
+    assignee(b, role, department);
   }
 
-  public Map<String, Object> person(String user, String role, String department) {
+  /** Department substitutes need a current local account, not the manager's exclusive role. */
+  public Map<String, Object> assignee(String user, String kind, String department) {
+    if ("DEPT_HEAD".equals(kind)) return activePerson(user, id(department));
+    return person(user, kind, null);
+  }
+
+  private Map<String, Object> activePerson(String user, String department) {
     var rows =
         jdbc.queryForList(
             "SELECT * FROM `user` WHERE id=? AND status='ACTIVE' AND must_change_password=0",
@@ -192,6 +198,11 @@ public class WorkflowRoutes {
     Map<String, Object> value = rows.get(0);
     if (department != null && !department.equals(String.valueOf(value.get("department_id"))))
       throw routeFailure();
+    return value;
+  }
+
+  public Map<String, Object> person(String user, String role, String department) {
+    Map<String, Object> value = activePerson(user, department);
     Long count;
     if (role.equals("APPROVER") || role.equals("USER"))
       count =

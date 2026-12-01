@@ -58,6 +58,7 @@ public class WorkflowService {
   private final WorkflowRoutes routes;
   private final WorkflowBodies bodies;
   private final TransactionTemplate tx;
+  private final cn.edu.approval.notification.NotificationDelivery notifications;
 
   public WorkflowService(
       JdbcTemplate jdbc,
@@ -68,6 +69,7 @@ public class WorkflowService {
       CustomFormService custom,
       WorkflowRoutes routes,
       WorkflowBodies bodies,
+      cn.edu.approval.notification.NotificationDelivery notifications,
       PlatformTransactionManager manager) {
     this.jdbc = jdbc;
     this.access = access;
@@ -77,6 +79,7 @@ public class WorkflowService {
     this.custom = custom;
     this.routes = routes;
     this.bodies = bodies;
+    this.notifications = notifications;
     tx = new TransactionTemplate(manager);
     // Keep business actions application -> inbox. Do not X-lock actor users here: two
     // opposite notifications would also acquire FK user locks and could create a user lock cycle.
@@ -361,7 +364,7 @@ public class WorkflowService {
                   if (MAX.equals(new BigInteger(string(node, "assignment_version"))))
                     throw conflict();
                   String kind = string(node, "kind");
-                  routes.person(
+                  routes.assignee(
                       replacement, kind, kind.equals("DEPT_HEAD") ? string(app, "dept_id") : null);
                   int hours =
                       jdbc.queryForObject(
@@ -600,43 +603,7 @@ public class WorkflowService {
   }
 
   private void notify(String app, String version, Map<String, String> events) {
-    var users = events.keySet().stream().sorted(Comparator.comparing(BigInteger::new)).toList();
-    for (String user : users) {
-      var rows = jdbc.queryForList("SELECT * FROM inbox_state WHERE user_id=? FOR UPDATE", user);
-      if (rows.size() != 1) throw unavailable();
-      var box = rows.get(0);
-      if (MAX.equals(new BigInteger(string(box, "last_delivery_seq")))
-          || MAX.equals(new BigInteger(string(box, "revision")))) throw conflict();
-      String event = events.get(user), eventKey = app + ":" + version + ":" + event;
-      Long existing =
-          jdbc.queryForObject(
-              "SELECT COUNT(*) FROM notification WHERE recipient_id=? AND event_key=?",
-              Long.class,
-              user,
-              eventKey);
-      if (existing != null && existing > 0) continue;
-      jdbc.update(
-          "UPDATE inbox_state SET last_delivery_seq=last_delivery_seq+1,revision=revision+1,updated_at=? WHERE user_id=?",
-          now(),
-          user);
-      String notification =
-          bodies.insert(
-              "INSERT INTO notification(recipient_id,application_id,delivery_seq,event_key,type,summary,created_at) VALUES (?,?,?,?,?,?,?)",
-              user,
-              app,
-              increment(string(box, "last_delivery_seq")),
-              eventKey,
-              event,
-              "申请状态更新",
-              now());
-      jdbc.update(
-          "INSERT INTO mail_delivery(notification_id,recipient_email_snapshot,status,attempts,next_retry_at,created_at,updated_at) SELECT ?,email,'PENDING',0,?,?,? FROM `user` WHERE id=?",
-          notification,
-          now(),
-          now(),
-          now(),
-          user);
-    }
+    notifications.deliver(app, version, events);
   }
 
   private void record(

@@ -4,6 +4,7 @@ import {
   copyDraftBody,
   VersionQueue,
   formErrors,
+  formValues,
   requiredField,
   compareDecimal,
   validDate,
@@ -62,6 +63,54 @@ test('conditional required handles empty, exact decimals and money precision', (
   assert.equal(compareDecimal('-0.010', '-0.01'), 0);
   assert.equal(validDate('2026-02-30'), false);
   assert.equal(validDate('2024-02-29'), true);
+});
+for (const key of ['constructor', 'toString', 'hasOwnProperty']) {
+  test(`missing prototype-like field ${key} is empty, not inherited`, () => {
+    const d: Definition = {
+      ...definition,
+      fields: [
+        { key, label: '可选文本', type: 'SINGLE_LINE', required: false },
+      ],
+      rules: [],
+    };
+    assert.deepEqual(formErrors(d, {}, [], false), []);
+    d.fields[0]!.required = true;
+    assert.deepEqual(formErrors(d, {}, [], true), ['可选文本必填']);
+    assert.deepEqual(formErrors(d, { [key]: '用户输入' }, [], true), []);
+  });
+}
+test('conditional rules ignore inherited prototype values', () => {
+  const d: Definition = {
+    ...definition,
+    fields: [
+      {
+        key: 'constructor',
+        label: '条件',
+        type: 'SINGLE_LINE',
+        required: false,
+      },
+      { key: 'memo', label: '说明', type: 'MULTI_LINE', required: false },
+    ],
+    rules: [
+      {
+        fieldKey: 'memo',
+        conditions: [{ fieldKey: 'constructor', operator: 'NE', value: '0' }],
+      },
+    ],
+  };
+  assert.equal(requiredField(d.fields[1]!, d, {}), false);
+  assert.equal(requiredField(d.fields[1]!, d, { constructor: '3' }), true);
+});
+test('input values use a prototype-free dictionary and retain explicit field values', () => {
+  const values = formValues();
+  assert.equal(Object.getPrototypeOf(values), null);
+  assert.equal(values['constructor'], undefined);
+  values['constructor'] = '设备';
+  assert.deepEqual(JSON.parse(JSON.stringify(values)), { constructor: '设备' });
+  const copy = formValues(values);
+  assert.equal(Object.getPrototypeOf(copy), null);
+  assert.equal(copy['constructor'], '设备');
+  assert.equal(copy['toString'], undefined);
 });
 test('all writes serialize string versions and retry exact immutable key after offline', async () => {
   const queue = new VersionQueue('7');

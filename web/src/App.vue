@@ -1,10 +1,14 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
+import { ElButton } from 'element-plus';
+import BusinessWorkspace from './BusinessWorkspace.vue';
+import ServiceWorkspace from './ServiceWorkspace.vue';
 import { request, requestKey, ApiError, clearSession } from './api/client';
 import {
   emptyDefinition,
   definitionErrors,
   formErrors,
+  formValues,
   requiredField,
   copyDraftBody,
   VersionQueue,
@@ -20,13 +24,23 @@ const username = ref(''),
   message = ref(''),
   errors = ref<string[]>([]),
   tab = ref('apply');
+const accountId = ref(''),
+  business = ref<InstanceType<typeof BusinessWorkspace> | null>(null);
+function expireAccount() {
+  clearSession();
+  resetAccountState();
+}
+async function openBusiness(id: string) {
+  tab.value = 'business';
+  await business.value?.openApplication(id);
+}
 const templates = ref<Template[]>([]),
   selected = ref<Template | null>(null),
   definition = ref<Definition>(emptyDefinition()),
   app = ref<Application | null>(null),
   title = ref(''),
   remark = ref(''),
-  values = ref<Record<string, string>>({});
+  values = ref<Record<string, string>>(formValues());
 const drafts = ref<Application[]>([]),
   queue = ref<VersionQueue | null>(null),
   conflict = ref(false),
@@ -63,6 +77,10 @@ async function action(work: () => Promise<void>) {
   try {
     await work();
   } catch (e) {
+    if (e instanceof ApiError && e.status === 401) {
+      clearSession();
+      resetAccountState();
+    }
     errors.value = [
       e instanceof Error ? e.message : '请求失败',
       ...(e instanceof ApiError
@@ -88,28 +106,70 @@ async function loadLists() {
 }
 async function login() {
   await action(async () => {
-    await request('/auth/login', 'POST', {
+    const identity = await request<{ userId: string }>('/auth/login', 'POST', {
       username: username.value,
       password: password.value,
     });
-    password.value = '';
+    resetAccountState(false);
+    accountId.value = identity?.userId ?? '';
+    if (typeof localStorage !== 'undefined')
+      for (const key of Object.keys(localStorage))
+        if (
+          key.startsWith('approval.desktop.') &&
+          key !== `approval.desktop.${accountId.value}`
+        )
+          localStorage.removeItem(key);
     signedIn.value = true;
     await loadLists();
   });
+}
+function resetAccountState(clearLocal = true) {
+  if (clearLocal && typeof localStorage !== 'undefined') {
+    for (const key of Object.keys(localStorage))
+      if (key.startsWith('approval.desktop.')) localStorage.removeItem(key);
+  }
+  accountId.value = '';
+  signedIn.value = false;
+  username.value = '';
+  password.value = '';
+  tab.value = 'apply';
+  message.value = '';
+  errors.value = [];
+  templates.value = [];
+  drafts.value = [];
+  selected.value = null;
+  definition.value = emptyDefinition();
+  app.value = null;
+  title.value = '';
+  remark.value = '';
+  values.value = formValues();
+  queue.value = null;
+  conflict.value = false;
+  serverCopy.value = null;
+  pendingCreate = null;
+  pendingCopy = null;
+  pendingFiles.value = [];
+  pendingBinding = false;
+  adminTemplates.value = [];
+  editing.value = null;
+  configVersion.value = '';
+  name.value = '';
+  code.value = '';
+  description.value = '';
+  departmentIds.value = [];
+  departments.value = [];
+  reason.value = '';
+  adminDefinition.value = emptyDefinition();
+  advanced.value = '';
+  preview.value = false;
+  serverTemplate.value = null;
+  serverConfigVersion.value = '';
 }
 async function logout() {
   await action(async () => {
     await request('/auth/logout', 'POST');
     clearSession();
-    pendingCopy = null;
-    pendingFiles.value = [];
-    pendingBinding = false;
-    signedIn.value = false;
-    app.value = null;
-    values.value = {};
-    queue.value = null;
-    pendingCreate = null;
-    adminTemplates.value = [];
+    resetAccountState();
   });
 }
 async function selectTemplate(t: Template) {
@@ -126,18 +186,21 @@ async function selectTemplate(t: Template) {
       !window.confirm('切换将关闭当前输入。已保存草稿不受影响，是否继续？')
     )
       return;
-    selected.value = t;
     if (!t.currentVersionId) throw new Error('模板尚未发布');
-    definition.value = (
+    const nextDefinition = (
       await request<{ definition: Definition }>(
         `/templates/${t.id}/versions/${t.currentVersionId}`,
       )
     ).definition;
+    selected.value = t;
+    definition.value = nextDefinition;
     app.value = null;
-    values.value = {};
+    values.value = formValues();
     title.value = '';
     remark.value = '';
     queue.value = null;
+    conflict.value = false;
+    serverCopy.value = null;
   });
 }
 async function openDraft(id: string) {
@@ -175,7 +238,7 @@ async function openDraft(id: string) {
     ).definition;
     title.value = data.title;
     remark.value = data.remark;
-    values.value = { ...data.payload.formValues };
+    values.value = formValues(data.payload.formValues);
     queue.value = new VersionQueue(data.rowVersion);
     conflict.value = false;
     serverCopy.value = null;
@@ -238,7 +301,7 @@ async function copyDraft(newest: boolean) {
     queue.value = new VersionQueue(data.rowVersion);
     title.value = data.title;
     remark.value = data.remark;
-    values.value = { ...data.payload.formValues };
+    values.value = formValues(data.payload.formValues);
     definition.value = (
       await request<{ definition: Definition }>(
         `/templates/${templateId}/versions/${data.templateVersionId}`,
@@ -508,7 +571,10 @@ function editTemplate(t: Template | null) {
   adminDefinition.value = clone(t?.draftDefinition ?? emptyDefinition());
   advanced.value = JSON.stringify(adminDefinition.value.rules, null, 2);
   preview.value = false;
+  reason.value = '';
   conflict.value = false;
+  serverTemplate.value = null;
+  serverConfigVersion.value = '';
 }
 function changeType(index: number) {
   const f = adminDefinition.value.fields[index]!;
@@ -643,11 +709,58 @@ function move(index: number, delta: number) {
       </form>
     </section>
     <template v-else>
-      <nav>
-        <button :disabled="busy" @click="tab = 'apply'">动态申请</button>
-        <button :disabled="busy" @click="openAdmin">模板管理（管理员）</button>
-        <button :disabled="busy" @click="logout">退出</button>
+      <nav aria-label="共同工作区">
+        <ElButton :disabled="busy" @click="tab = 'business'">
+          申请 / 待办 / 已办
+        </ElButton>
+        <ElButton :disabled="busy" @click="tab = 'apply'">
+          动态申请（学生组件）
+        </ElButton>
+        <ElButton :disabled="busy" @click="openAdmin">
+          模板管理（学生组件）
+        </ElButton>
+        <ElButton
+          v-for="(label, key) in {
+            profile: '安全资料',
+            organization: '组织授权管理',
+            notifications: '通知',
+            statistics: '统计',
+          }"
+          :key="key"
+          :disabled="busy"
+          @click="tab = key"
+        >
+          {{ label }}
+        </ElButton>
+        <ElButton :disabled="busy" @click="logout">退出</ElButton>
       </nav>
+      <BusinessWorkspace
+        v-show="tab === 'business'"
+        ref="business"
+        :account-id="accountId"
+        @expired="expireAccount"
+        @custom="
+          tab = 'apply';
+          openDraft($event);
+        "
+      />
+      <ServiceWorkspace
+        v-show="
+          ['profile', 'organization', 'notifications', 'statistics'].includes(
+            tab,
+          )
+        "
+        :section="
+          ['profile', 'organization', 'notifications', 'statistics'].includes(
+            tab,
+          )
+            ? tab
+            : 'notifications'
+        "
+        @expired="expireAccount"
+        @open="openBusiness"
+        @tasks-changed="business?.refreshTasks()"
+      />
       <div v-if="tab === 'apply'" class="layout">
         <aside>
           <h2>选择模板</h2>
@@ -811,7 +924,7 @@ function move(index: number, delta: number) {
           </p>
         </section>
       </div>
-      <div v-else class="layout">
+      <div v-else-if="tab === 'admin'" class="layout">
         <aside>
           <h2>模板管理</h2>
           <button :disabled="busy" @click="editTemplate(null)">新建模板</button>

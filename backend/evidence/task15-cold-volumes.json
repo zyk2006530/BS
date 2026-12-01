@@ -1,0 +1,29 @@
+{
+  "scope": "real MySQL/volume cold archive roundtrip only; NOT full Compose or HTTP attachment acceptance",
+  "checks": [
+    "missing completion marker and corrupted attachment archive rejected",
+    "new empty project restores MySQL SQL row and exact private file bytes",
+    "running destination refused without writes"
+  ],
+  "manifest": {
+    "format": 1,
+    "mode": "offline-cold-volumes",
+    "project": "approval-task15-51e662f718",
+    "mysqlImage": "mysql:8.4.7@sha256:0426ec38c7a10aa45ba383887df7878f74ee70e2fd589c7b69207f3577901903",
+    "migrations": "lower-level test; no Flyway migration claim",
+    "artifacts": {
+      "mysql-data.tar": {
+        "sha256": "efd64c8d41d9c10afad0440e30e8fa09d3d722e04ddad5602c40dd853ff61f9d",
+        "bytes": 205156352
+      },
+      "uploads.tar": {
+        "sha256": "9343682e0fd3d27e7e69c8fb44f29f7b7d67612ad95ae6ce1f0b200c9c224c14",
+        "bytes": 2560
+      }
+    }
+  },
+  "fileBytes": 32,
+  "fileSha256": "c73d7e5bb0b79dc84a965a4d4c356fd1b850b435a86af16887cf9d5031adb904",
+  "status": "PASS_LOWER_LEVEL_COLD_ROUNDTRIP",
+  "cleanup": "all isolated resources removed"
+}

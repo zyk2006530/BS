@@ -6,6 +6,7 @@ import {
   definitionErrors,
   emptyDefinition,
   formErrors,
+  formValues,
   requiredField,
   VersionQueue,
   type Definition,
@@ -115,6 +116,42 @@ describe('template validation', () => {
         true,
       ),
     ).toEqual([]);
+  });
+  it.each(['constructor', 'toString', 'hasOwnProperty'])(
+    'treats missing prototype-like field %s as empty',
+    (key) => {
+      const d = definition();
+      d.fields = [
+        { key, label: '可选文本', type: 'SINGLE_LINE', required: false },
+      ];
+      d.rules = [];
+      expect(definitionErrors(d)).toEqual([]);
+      expect(formErrors(d, {}, [], false)).toEqual([]);
+      d.fields[0]!.required = true;
+      expect(formErrors(d, {}, [], true)).toEqual(['可选文本必填']);
+      expect(formErrors(d, { [key]: '用户输入' }, [], true)).toEqual([]);
+    },
+  );
+  it('ignores inherited values when evaluating conditional required fields', () => {
+    const d = definition();
+    d.fields[1]!.key = 'constructor';
+    d.fields[1]!.type = 'SINGLE_LINE';
+    d.rules[0]!.conditions = [
+      { fieldKey: 'constructor', operator: 'NE', value: '0' },
+    ];
+    expect(requiredField(d.fields[2]!, d, {})).toBe(false);
+    expect(requiredField(d.fields[2]!, d, { constructor: '3' })).toBe(true);
+  });
+  it('creates prototype-free values for inputs and preserves explicit field values', () => {
+    const values = formValues();
+    expect(Object.getPrototypeOf(values)).toBe(null);
+    expect(values['constructor']).toBeUndefined();
+    values['constructor'] = '设备';
+    expect(JSON.parse(JSON.stringify(values))).toEqual({ constructor: '设备' });
+    const copy = formValues(values);
+    expect(Object.getPrototypeOf(copy)).toBe(null);
+    expect(copy['constructor']).toBe('设备');
+    expect(copy['toString']).toBeUndefined();
   });
   it('rejects unsupported schema and attachment condition references', () => {
     const d = definition();

@@ -1,0 +1,50 @@
+{
+  "task": "TASK-14 backend PUT/profile compatibility",
+  "credentials_recorded": false,
+  "profile_addresses_recorded": false,
+  "response_bodies_recorded": false,
+  "scope": "real backend Bearer PUT/profile plus PATCH compatibility and authorization on disposable MySQL; not real WeChat device, wx.request, HTTPS domain, TLS or full mobile E2E acceptance",
+  "verdict": "PASS",
+  "generated_at": "2026-12-01T07:00:58.458554+00:00",
+  "jar_sha256": "c192cca5ada65a857482e9507a54836780d953537f11247f081673f7842babfb",
+  "confirmed_expected_jar_sha256": "c192cca5ada65a857482e9507a54836780d953537f11247f081673f7842babfb",
+  "mysql_image": "mysql:8.4.7@sha256:0426ec38c7a10aa45ba383887df7878f74ee70e2fd589c7b69207f3577901903",
+  "checks": [
+    {
+      "name": "confirmed rebuilt jar, isolated migration and runtime least privilege",
+      "status": "PASS",
+      "detail": "fresh real MySQL V1-latest; no demo users; SQL identities only; runtime approval_app rejects CREATE TABLE",
+      "seconds": "42.164"
+    },
+    {
+      "name": "PUT profile persistence and optimistic version",
+      "status": "PASS",
+      "detail": "Bearer PUT accepts name/email/expectedVersion; GET and SQL persist exact values and one version increment; replayed old version409 leaves state unchanged",
+      "seconds": "0.494"
+    },
+    {
+      "name": "PUT profile strict allowlist and privilege boundary",
+      "status": "PASS",
+      "detail": "departmentId/roles/arbitrary unknown fields400; profile version, name, department and role rows unchanged",
+      "seconds": "0.791"
+    },
+    {
+      "name": "PUT authentication transport and forced-password gates",
+      "status": "PASS",
+      "detail": "anonymous rejected with or without valid pre-auth CSRF; valid Cookie+Bearer400; forced-password Bearer403; denied writes do not change profile version (forced flag is SQL fixture)",
+      "seconds": "0.927"
+    },
+    {
+      "name": "PATCH profile backwards compatibility",
+      "status": "PASS",
+      "detail": "existing Bearer PATCH remains successful with the same versioned persistence and stale409 semantics",
+      "seconds": "0.283"
+    }
+  ],
+  "http_requests": 35,
+  "success_envelopes_checked": 25,
+  "cleanup": {
+    "backend_process_stopped": true,
+    "own_mysql_container_removed": true
+  }
+}

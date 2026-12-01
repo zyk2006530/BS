@@ -1,17 +1,70 @@
-import { healthEndpoint } from './health';
+import { healthEndpoint } from './health.ts';
 let token = '';
-export class ApiError extends Error {
-  constructor(
-    public status: number,
-    message: string,
-  ) {
-    super(message);
+let unauthorized = () => undefined as void;
+export function onUnauthorized(handler: () => void) {
+  unauthorized = handler;
+}
+function expire(status: number) {
+  if (status === 401) {
+    token = '';
+    unauthorized();
   }
+}
+export class ApiError extends Error {
+  status: number;
+  constructor(status: number, message: string) {
+    super(message);
+    this.status = status;
+  }
+}
+type FieldError = { path: string; message: string };
+export function normalizeFieldErrors(value: unknown): FieldError[] {
+  if (Array.isArray(value))
+    return value.filter(
+      (entry): entry is FieldError =>
+        entry !== null &&
+        typeof entry === 'object' &&
+        typeof entry.path === 'string' &&
+        typeof entry.message === 'string',
+    );
+  if (value !== null && typeof value === 'object')
+    return Object.entries(value).flatMap(([path, message]) =>
+      typeof message === 'string' ? [{ path, message }] : [],
+    );
+  return [];
 }
 interface Envelope<T> {
   data?: T;
   message?: string;
-  fieldErrors?: { path: string; message: string }[];
+  fieldErrors?: unknown;
+}
+export function responseData<T>(status: number, value: unknown): T {
+  const raw =
+    value !== null && typeof value === 'object' ? (value as Envelope<T>) : {};
+  if (status >= 400)
+    throw new ApiError(
+      status,
+      [
+        raw.message ?? '请求失败',
+        ...normalizeFieldErrors(raw.fieldErrors).map(
+          (f) => `${f.path}: ${f.message}`,
+        ),
+      ].join('；'),
+    );
+  return (raw.data ?? value) as T;
+}
+export function settleResponse<T>(
+  status: number,
+  data: unknown,
+  resolve: (value: T) => void,
+  reject: (reason: unknown) => void,
+): void {
+  try {
+    expire(status);
+    resolve(responseData<T>(status, data));
+  } catch (error) {
+    reject(error);
+  }
 }
 export function setToken(value: string) {
   token = value;
@@ -40,22 +93,7 @@ export function request<T>(
       data: body as Record<string, unknown>,
       timeout: 15000,
       success(response) {
-        const raw = response.data as Envelope<T>;
-        if (response.statusCode >= 400) {
-          reject(
-            new ApiError(
-              response.statusCode,
-              [
-                raw.message ?? '请求失败',
-                ...(raw.fieldErrors ?? []).map(
-                  (f) => `${f.path}: ${f.message}`,
-                ),
-              ].join('；'),
-            ),
-          );
-          return;
-        }
-        resolve((raw.data ?? raw) as T);
+        settleResponse<T>(response.statusCode, response.data, resolve, reject);
       },
       fail() {
         reject(new Error('网络失败，输入已保留。恢复连接后先确认原请求结果。'));
@@ -73,8 +111,10 @@ export function upload(filePath: string): Promise<{ fileId: string }> {
       success(response) {
         try {
           const raw = JSON.parse(response.data);
-          if (response.statusCode >= 400)
+          if (response.statusCode >= 400) {
+            expire(response.statusCode);
             throw new ApiError(response.statusCode, raw.message ?? '上传失败');
+          }
           resolve(raw.data ?? raw);
         } catch (e) {
           reject(e);

@@ -2,7 +2,7 @@
   "pages": [
     {
       "path": "pages/index/index",
-      "style": { "navigationBarTitleText": "工程健康检查" }
+      "style": { "navigationBarTitleText": "企业审批" }
     }
   ],
   "globalStyle": {

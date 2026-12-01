@@ -1,0 +1,114 @@
+{
+  "task": "TASK-11 local SMTP network delivery and privacy",
+  "credentials_recorded": false,
+  "recipient_addresses_recorded": false,
+  "raw_mail_recorded": false,
+  "scope": "loopback real SMTP EHLO/MAIL/RCPT/DATA with frozen backend and disposable MySQL; NOT production STARTTLS, SMTP AUTH, external mailbox receipt, HTTPS deployment or full acceptance",
+  "fixture": {
+    "scheduler_delay_ms": 200,
+    "smtp_starttls": false,
+    "smtp_auth": false,
+    "retry_clock_accelerated": false,
+    "next_retry_at_modified": false,
+    "synthetic_addresses_only": true,
+    "listen_host": "127.0.0.1"
+  },
+  "smtp_assertions": {
+    "data_received_count": 2,
+    "accepted_count": 1,
+    "temporary_451_count": 1,
+    "retry_backoff_seconds_from_database": 60,
+    "measured_rejected_to_accepted_seconds": 60.181,
+    "business_and_inbox_survived_failure": true,
+    "sent_attempts_two_and_all_lease_retry_error_fields_cleared": true,
+    "decoded_body_exact_three_field_allowlist": true,
+    "no_sensitive_title_amount_purpose_remark_receipt_password_or_session": true,
+    "no_attachment": true,
+    "all_test_application_deliveries_sent": true
+  },
+  "verdict": "PASS",
+  "generated_at": "2026-12-01T06:52:18.408177+00:00",
+  "jar_sha256": "1258dd4b314fc09e01e837ed2ba8a5815df75ab6b13758bbb45dc36a04b4f1f0",
+  "mysql_image": "mysql:8.4.7@sha256:0426ec38c7a10aa45ba383887df7878f74ee70e2fd589c7b69207f3577901903",
+  "checks": [
+    {
+      "name": "isolated latest migration and least privilege startup",
+      "status": "PASS",
+      "detail": "fresh real MySQL V1-latest; no demo users; SQL identities only; runtime approval_app rejects CREATE TABLE",
+      "seconds": "39.281"
+    },
+    {
+      "name": "policy publication and configuration version",
+      "status": "PASS",
+      "detail": "candidate+publication through HTTP with ordinary employee backup; manager self application uses backup and completes; stale config409; employee cannot manage policy",
+      "seconds": "2.474"
+    },
+    {
+      "name": "strict threshold boundary and frozen submission",
+      "status": "PASS",
+      "detail": "20000.00 and 20000.01 preview+submit freeze routes differing by exactly one enterprise node; draft removed",
+      "seconds": "2.561"
+    },
+    {
+      "name": "purchase reimbursement thresholds and formal mappings",
+      "status": "PASS",
+      "detail": "purchase/reimbursement5000.00 versus5000.01 routes; server frozen amounts; selected quotation and formal detail mappings persisted",
+      "seconds": "3.231"
+    },
+    {
+      "name": "submission idempotency and stale version",
+      "status": "PASS",
+      "detail": "two real parallel same-key submissions return identical200 with one instance/version; other-key stale409",
+      "seconds": "0.898"
+    },
+    {
+      "name": "submission atomic formal-row rollback",
+      "status": "PASS",
+      "detail": "late approval-record fault rolls back formal travel/flow/version/draft deletion; same-key retry recovers",
+      "seconds": "1.649"
+    },
+    {
+      "name": "quote attachment mapping rollback and recovery",
+      "status": "PASS",
+      "detail": "real uploaded quote evidence maps stable draft key to same-application formal FK; late failure restores key/null FK and deletes new formal rows; same-key recovers",
+      "seconds": "1.874"
+    },
+    {
+      "name": "waiting visibility and sequential approval",
+      "status": "PASS",
+      "detail": "WAITING assignee reads frozen body; outsider/admin cannot; each node approved separately and terminal has no active/waiting nodes",
+      "seconds": "2.263"
+    },
+    {
+      "name": "rejection withdrawal and terminal replay",
+      "status": "PASS",
+      "detail": "reject requires opinion and cancels remaining; withdraw terminal replay identical; new key stale conflict",
+      "seconds": "1.111"
+    },
+    {
+      "name": "approval optimistic concurrency",
+      "status": "PASS",
+      "detail": "two independent keys against one node/version: exactly one200 and one409, one history record",
+      "seconds": "1.097"
+    },
+    {
+      "name": "explicit reassignment and cancelled visibility",
+      "status": "PASS",
+      "detail": "WAITING/current handoff replay, preserved original snapshot, assignment increment and empty WAITING timers; old actor denied; cancelled future body access disappears",
+      "seconds": "2.979"
+    },
+    {
+      "name": "real SMTP 451 isolation, natural retry, DATA privacy and SENT reconciliation",
+      "status": "PASS",
+      "detail": "Real loopback SMTP DATA refused once with451; business/inbox persisted; unmodified one-minute backoff retried successfully; all target mails SENT; exact three-field decoded body and sensitive markers checked in memory",
+      "seconds": "61.290"
+    }
+  ],
+  "http_requests": 118,
+  "success_envelopes_checked": 103,
+  "cleanup": {
+    "backend_process_stopped": true,
+    "smtp_thread_stopped": true,
+    "own_mysql_container_removed": true
+  }
+}

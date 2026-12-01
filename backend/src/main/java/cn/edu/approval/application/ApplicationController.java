@@ -23,9 +23,12 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/v1/applications")
 public class ApplicationController {
   private final ApplicationService service;
+  private final cn.edu.approval.file.DuplicateReceiptService receipts;
 
-  public ApplicationController(ApplicationService service) {
+  public ApplicationController(
+      ApplicationService service, cn.edu.approval.file.DuplicateReceiptService receipts) {
     this.service = service;
+    this.receipts = receipts;
   }
 
   @PostMapping
@@ -47,7 +50,13 @@ public class ApplicationController {
   @GetMapping("/{id}")
   public Map<String, Object> detail(
       @RequestAttribute("identity") AuthPrincipal actor, @PathVariable String id) {
-    return service.get(actor, id);
+    return receipts.decorate(actor, id, service.get(actor, id));
+  }
+
+  @GetMapping("/{id}/receipt-warnings")
+  public Map<String, Object> receiptWarnings(
+      @RequestAttribute("identity") AuthPrincipal actor, @PathVariable String id) {
+    return receipts.check(actor, id);
   }
 
   @PutMapping("/{id}/draft")

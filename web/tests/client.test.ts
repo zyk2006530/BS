@@ -5,6 +5,47 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 describe('authenticated API boundary', () => {
+  it.each([
+    ['real security conflict empty map', {}, []],
+    [
+      'field map',
+      { expectedVersion: '已过期' },
+      [{ path: 'expectedVersion', message: '已过期' }],
+    ],
+    [
+      'fixed business error list',
+      [{ path: 'payload.budget', message: '金额不合法' }],
+      [{ path: 'payload.budget', message: '金额不合法' }],
+    ],
+    ['missing fields', undefined, []],
+    ['null fields', null, []],
+    ['malformed list entries', [null, {}, { path: 1, message: false }], []],
+    ['malformed map entries', { budget: null }, []],
+  ])(
+    'normalizes %s without losing the HTTP conflict',
+    async (_, fields, expected) => {
+      const fetcher = vi.fn().mockResolvedValue(
+        new Response(
+          JSON.stringify({
+            code: 'APPLICATION_CONFLICT',
+            retryable: false,
+            requestId: 'real-error-structure',
+            message: 'Request could not be completed',
+            fieldErrors: fields,
+          }),
+          { status: 409 },
+        ),
+      );
+      vi.stubGlobal('fetch', fetcher);
+      const error = await request('/applications/1').catch((e: unknown) => e);
+      expect(error).toBeInstanceOf(ApiError);
+      expect(error).toMatchObject({ status: 409, fieldErrors: expected });
+      expect(
+        (error as ApiError).fieldErrors.map((field) => field.path),
+      ).toEqual((expected as { path: string }[]).map((field) => field.path));
+      expect(fetcher).toHaveBeenCalledTimes(1);
+    },
+  );
   it('bootstraps CSRF and keeps immutable write key/version strings', async () => {
     const fetcher = vi
       .fn()

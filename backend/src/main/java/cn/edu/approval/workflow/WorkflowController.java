@@ -23,12 +23,23 @@ public class WorkflowController {
   private final WorkflowService service;
   private final WorkflowQueries queries;
   private final WorkflowPolicyService policies;
+  private final cn.edu.approval.file.DuplicateReceiptService receipts;
 
   public WorkflowController(
-      WorkflowService service, WorkflowQueries queries, WorkflowPolicyService policies) {
+      WorkflowService service,
+      WorkflowQueries queries,
+      WorkflowPolicyService policies,
+      cn.edu.approval.file.DuplicateReceiptService receipts) {
     this.service = service;
     this.queries = queries;
     this.policies = policies;
+    this.receipts = receipts;
+  }
+
+  @GetMapping("/applications/{id}/workflow")
+  public Map<String, Object> detail(
+      @RequestAttribute("identity") AuthPrincipal actor, @PathVariable String id) {
+    return receipts.decorate(actor, id, service.detail(actor, id));
   }
 
   @PostMapping("/applications/{id}/preview-route")
@@ -45,7 +56,7 @@ public class WorkflowController {
       @PathVariable String id,
       @RequestHeader("Idempotency-Key") String key,
       @RequestBody JsonNode body) {
-    return service.submit(actor, id, key, body);
+    return receipts.decorate(actor, id, service.submit(actor, id, key, body));
   }
 
   @PostMapping("/applications/{id}/withdraw")

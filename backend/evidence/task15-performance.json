@@ -1,0 +1,1827 @@
+{
+  "task": "TASK-15 performance",
+  "generated_at": "2026-12-01T06:52:07.779237+00:00",
+  "verdict": "PARTIAL_NOT_FULL_ACCEPTANCE",
+  "engine": "official k6 v2.4.0 constant-vus closed-loop",
+  "k6_provenance": {
+    "release": "https://github.com/grafana/k6/releases/tag/v2.4.0",
+    "archive_sha256": "aaa90b3afc336faf90172c7addf45c4f41305f6f188e3d564f79466e80ac68e3",
+    "official_checksums": "https://github.com/grafana/k6/releases/download/v2.4.0/k6-v2.4.0-checksums.txt"
+  },
+  "configuration": {
+    "warmup": 120,
+    "duration": 300,
+    "vus": 20,
+    "modes": [
+      "read",
+      "submit",
+      "approve"
+    ],
+    "k6": "C:\\Users\\PC\\Desktop\\study\\BS设计\\BS\\.local\\k6-task15\\k6-v2.4.0-windows-amd64\\k6.exe",
+    "json_out": "backend\\evidence\\task15-performance.json"
+  },
+  "mysql_image": "mysql:8.4.7@sha256:0426ec38c7a10aa45ba383887df7878f74ee70e2fd589c7b69207f3577901903",
+  "runtime_database_account": "approval_app",
+  "credentials_recorded": false,
+  "environment": {
+    "os": "Windows-11-10.0.26100-SP0",
+    "architecture": "AMD64",
+    "logical_cpu_count": 16,
+    "network": "127.0.0.1 native Java HTTP; Docker published MySQL port; no TLS/frontend/reverse-proxy",
+    "host_is_shared": true,
+    "contention_note": "Other agents may run containers/JVM/builds concurrently; not a dedicated acceptance machine"
+  },
+  "gaps": [
+    "synthetic historical snapshot IDs/demographics; not full production data fidelity",
+    "only TRAVEL measured submit/approve, not four-type write acceptance",
+    "attachment latency independent test not run",
+    "20 submissions with configuration publication/reassignment competition not run",
+    "no three-service HTTPS deployment performance claim"
+  ],
+  "phases": [
+    {
+      "phase": "read.warmup",
+      "configured_seconds": 120,
+      "vus": 20,
+      "requests": 7750,
+      "categories": {
+        "read.authorized": {
+          "requests": 861,
+          "errors": 0,
+          "error_rate": 0.0,
+          "statuses": {
+            "200": 861
+          },
+          "p50_ms_all_responses": 513,
+          "p95_ms_all_responses": 917,
+          "max_ms": 1344,
+          "requests_per_second": 7.175,
+          "http_409": 0,
+          "http_503": 0
+        },
+        "read.detail": {
+          "requests": 861,
+          "errors": 0,
+          "error_rate": 0.0,
+          "statuses": {
+            "200": 861
+          },
+          "p50_ms_all_responses": 219,
+          "p95_ms_all_responses": 427,
+          "max_ms": 805,
+          "requests_per_second": 7.175,
+          "http_409": 0,
+          "http_503": 0
+        },
+        "read.handled": {
+          "requests": 861,
+          "errors": 0,
+          "error_rate": 0.0,
+          "statuses": {
+            "200": 861
+          },
+          "p50_ms_all_responses": 271,
+          "p95_ms_all_responses": 510,
+          "max_ms": 738,
+          "requests_per_second": 7.175,
+          "http_409": 0,
+          "http_503": 0
+        },
+        "read.mine": {
+          "requests": 862,
+          "errors": 0,
+          "error_rate": 0.0,
+          "statuses": {
+            "200": 862
+          },
+          "p50_ms_all_responses": 228,
+          "p95_ms_all_responses": 455,
+          "max_ms": 645,
+          "requests_per_second": 7.183333333333334,
+          "http_409": 0,
+          "http_503": 0
+        },
+        "read.notifications": {
+          "requests": 861,
+          "errors": 0,
+          "error_rate": 0.0,
+          "statuses": {
+            "200": 861
+          },
+          "p50_ms_all_responses": 138,
+          "p95_ms_all_responses": 294,
+          "max_ms": 633,
+          "requests_per_second": 7.175,
+          "http_409": 0,
+          "http_503": 0
+        },
+        "read.statistics": {
+          "requests": 861,
+          "errors": 0,
+          "error_rate": 0.0,
+          "statuses": {
+            "200": 861
+          },
+          "p50_ms_all_responses": 201,
+          "p95_ms_all_responses": 408,
+          "max_ms": 644,
+          "requests_per_second": 7.175,
+          "http_409": 0,
+          "http_503": 0
+        },
+        "read.sync": {
+          "requests": 861,
+          "errors": 0,
+          "error_rate": 0.0,
+          "statuses": {
+            "200": 861
+          },
+          "p50_ms_all_responses": 212,
+          "p95_ms_all_responses": 414,
+          "max_ms": 719,
+          "requests_per_second": 7.175,
+          "http_409": 0,
+          "http_503": 0
+        },
+        "read.tasks": {
+          "requests": 861,
+          "errors": 0,
+          "error_rate": 0.0,
+          "statuses": {
+            "200": 861
+          },
+          "p50_ms_all_responses": 395,
+          "p95_ms_all_responses": 712,
+          "max_ms": 890,
+          "requests_per_second": 7.175,
+          "http_409": 0,
+          "http_503": 0
+        },
+        "read.workflow": {
+          "requests": 861,
+          "errors": 0,
+          "error_rate": 0.0,
+          "statuses": {
+            "200": 861
+          },
+          "p50_ms_all_responses": 207,
+          "p95_ms_all_responses": 426,
+          "max_ms": 672,
+          "requests_per_second": 7.175,
+          "http_409": 0,
+          "http_503": 0
+        }
+      }
+    },
+    {
+      "phase": "read.measurement",
+      "configured_seconds": 300,
+      "vus": 20,
+      "requests": 20268,
+      "categories": {
+        "read.authorized": {
+          "requests": 2252,
+          "errors": 0,
+          "error_rate": 0.0,
+          "statuses": {
+            "200": 2252
+          },
+          "p50_ms_all_responses": 506,
+          "p95_ms_all_responses": 894,
+          "max_ms": 1673,
+          "requests_per_second": 7.506666666666667,
+          "http_409": 0,
+          "http_503": 0
+        },
+        "read.detail": {
+          "requests": 2252,
+          "errors": 0,
+          "error_rate": 0.0,
+          "statuses": {
+            "200": 2252
+          },
+          "p50_ms_all_responses": 217,
+          "p95_ms_all_responses": 434,
+          "max_ms": 1401,
+          "requests_per_second": 7.506666666666667,
+          "http_409": 0,
+          "http_503": 0
+        },
+        "read.handled": {
+          "requests": 2252,
+          "errors": 0,
+          "error_rate": 0.0,
+          "statuses": {
+            "200": 2252
+          },
+          "p50_ms_all_responses": 269,
+          "p95_ms_all_responses": 499,
+          "max_ms": 1269,
+          "requests_per_second": 7.506666666666667,
+          "http_409": 0,
+          "http_503": 0
+        },
+        "read.mine": {
+          "requests": 2252,
+          "errors": 0,
+          "error_rate": 0.0,
+          "statuses": {
+            "200": 2252
+          },
+          "p50_ms_all_responses": 223,
+          "p95_ms_all_responses": 439,
+          "max_ms": 1524,
+          "requests_per_second": 7.506666666666667,
+          "http_409": 0,
+          "http_503": 0
+        },
+        "read.notifications": {
+          "requests": 2252,
+          "errors": 0,
+          "error_rate": 0.0,
+          "statuses": {
+            "200": 2252
+          },
+          "p50_ms_all_responses": 137,
+          "p95_ms_all_responses": 294,
+          "max_ms": 784,
+          "requests_per_second": 7.506666666666667,
+          "http_409": 0,
+          "http_503": 0
+        },
+        "read.statistics": {
+          "requests": 2252,
+          "errors": 0,
+          "error_rate": 0.0,
+          "statuses": {
+            "200": 2252
+          },
+          "p50_ms_all_responses": 198,
+          "p95_ms_all_responses": 399,
+          "max_ms": 848,
+          "requests_per_second": 7.506666666666667,
+          "http_409": 0,
+          "http_503": 0
+        },
+        "read.sync": {
+          "requests": 2252,
+          "errors": 0,
+          "error_rate": 0.0,
+          "statuses": {
+            "200": 2252
+          },
+          "p50_ms_all_responses": 208,
+          "p95_ms_all_responses": 389,
+          "max_ms": 1521,
+          "requests_per_second": 7.506666666666667,
+          "http_409": 0,
+          "http_503": 0
+        },
+        "read.tasks": {
+          "requests": 2252,
+          "errors": 0,
+          "error_rate": 0.0,
+          "statuses": {
+            "200": 2252
+          },
+          "p50_ms_all_responses": 390,
+          "p95_ms_all_responses": 703,
+          "max_ms": 1443,
+          "requests_per_second": 7.506666666666667,
+          "http_409": 0,
+          "http_503": 0
+        },
+        "read.workflow": {
+          "requests": 2252,
+          "errors": 0,
+          "error_rate": 0.0,
+          "statuses": {
+            "200": 2252
+          },
+          "p50_ms_all_responses": 204,
+          "p95_ms_all_responses": 418,
+          "max_ms": 1140,
+          "requests_per_second": 7.506666666666667,
+          "http_409": 0,
+          "http_503": 0
+        }
+      }
+    },
+    {
+      "phase": "submit.warmup",
+      "configured_seconds": 120,
+      "vus": 20,
+      "requests": 6305,
+      "categories": {
+        "setup.create": {
+          "requests": 2106,
+          "errors": 0,
+          "error_rate": 0.0,
+          "statuses": {
+            "201": 2106
+          },
+          "p50_ms_all_responses": 303,
+          "p95_ms_all_responses": 474,
+          "max_ms": 952,
+          "requests_per_second": 17.55,
+          "http_409": 0,
+          "http_503": 0
+        },
+        "setup.save": {
+          "requests": 2102,
+          "errors": 0,
+          "error_rate": 0.0,
+          "statuses": {
+            "200": 2102
+          },
+          "p50_ms_all_responses": 296,
+          "p95_ms_all_responses": 468,
+          "max_ms": 952,
+          "requests_per_second": 17.516666666666666,
+          "http_409": 0,
+          "http_503": 0
+        },
+        "submit": {
+          "requests": 2097,
+          "errors": 0,
+          "error_rate": 0.0,
+          "statuses": {
+            "200": 2097
+          },
+          "p50_ms_all_responses": 506,
+          "p95_ms_all_responses": 663,
+          "max_ms": 1203,
+          "requests_per_second": 17.475,
+          "http_409": 0,
+          "http_503": 0
+        }
+      }
+    },
+    {
+      "phase": "submit.measurement",
+      "configured_seconds": 300,
+      "vus": 20,
+      "requests": 17122,
+      "categories": {
+        "setup.create": {
+          "requests": 5709,
+          "errors": 0,
+          "error_rate": 0.0,
+          "statuses": {
+            "201": 5709
+          },
+          "p50_ms_all_responses": 245,
+          "p95_ms_all_responses": 435,
+          "max_ms": 980,
+          "requests_per_second": 19.03,
+          "http_409": 0,
+          "http_503": 0
+        },
+        "setup.save": {
+          "requests": 5707,
+          "errors": 0,
+          "error_rate": 0.0,
+          "statuses": {
+            "200": 5707
+          },
+          "p50_ms_all_responses": 251,
+          "p95_ms_all_responses": 433,
+          "max_ms": 936,
+          "requests_per_second": 19.023333333333333,
+          "http_409": 0,
+          "http_503": 0
+        },
+        "submit": {
+          "requests": 5706,
+          "errors": 0,
+          "error_rate": 0.0,
+          "statuses": {
+            "200": 5706
+          },
+          "p50_ms_all_responses": 480,
+          "p95_ms_all_responses": 632,
+          "max_ms": 1119,
+          "requests_per_second": 19.02,
+          "http_409": 0,
+          "http_503": 0
+        }
+      }
+    },
+    {
+      "phase": "approve.warmup",
+      "configured_seconds": 120,
+      "vus": 20,
+      "requests": 7394,
+      "categories": {
+        "approve.final": {
+          "requests": 1471,
+          "errors": 0,
+          "error_rate": 0.0,
+          "statuses": {
+            "200": 1471
+          },
+          "p50_ms_all_responses": 271,
+          "p95_ms_all_responses": 451,
+          "max_ms": 841,
+          "requests_per_second": 12.258333333333333,
+          "http_409": 0,
+          "http_503": 0
+        },
+        "approve.first": {
+          "requests": 1473,
+          "errors": 0,
+          "error_rate": 0.0,
+          "statuses": {
+            "200": 1473
+          },
+          "p50_ms_all_responses": 288,
+          "p95_ms_all_responses": 471,
+          "max_ms": 1125,
+          "requests_per_second": 12.275,
+          "http_409": 0,
+          "http_503": 0
+        },
+        "setup.create": {
+          "requests": 1486,
+          "errors": 0,
+          "error_rate": 0.0,
+          "statuses": {
+            "201": 1486
+          },
+          "p50_ms_all_responses": 217,
+          "p95_ms_all_responses": 361,
+          "max_ms": 779,
+          "requests_per_second": 12.383333333333333,
+          "http_409": 0,
+          "http_503": 0
+        },
+        "setup.save": {
+          "requests": 1484,
+          "errors": 0,
+          "error_rate": 0.0,
+          "statuses": {
+            "200": 1484
+          },
+          "p50_ms_all_responses": 221,
+          "p95_ms_all_responses": 356,
+          "max_ms": 622,
+          "requests_per_second": 12.366666666666667,
+          "http_409": 0,
+          "http_503": 0
+        },
+        "setup.submit": {
+          "requests": 1480,
+          "errors": 0,
+          "error_rate": 0.0,
+          "statuses": {
+            "200": 1480
+          },
+          "p50_ms_all_responses": 515,
+          "p95_ms_all_responses": 772,
+          "max_ms": 1607,
+          "requests_per_second": 12.333333333333334,
+          "http_409": 0,
+          "http_503": 0
+        }
+      }
+    },
+    {
+      "phase": "approve.measurement",
+      "configured_seconds": 300,
+      "vus": 20,
+      "requests": 19143,
+      "categories": {
+        "approve.final": {
+          "requests": 3828,
+          "errors": 0,
+          "error_rate": 0.0,
+          "statuses": {
+            "200": 3828
+          },
+          "p50_ms_all_responses": 256,
+          "p95_ms_all_responses": 427,
+          "max_ms": 784,
+          "requests_per_second": 12.76,
+          "http_409": 0,
+          "http_503": 0
+        },
+        "approve.first": {
+          "requests": 3830,
+          "errors": 0,
+          "error_rate": 0.0,
+          "statuses": {
+            "200": 3830
+          },
+          "p50_ms_all_responses": 270,
+          "p95_ms_all_responses": 449,
+          "max_ms": 957,
+          "requests_per_second": 12.766666666666667,
+          "http_409": 0,
+          "http_503": 0
+        },
+        "setup.create": {
+          "requests": 3829,
+          "errors": 0,
+          "error_rate": 0.0,
+          "statuses": {
+            "201": 3829
+          },
+          "p50_ms_all_responses": 204,
+          "p95_ms_all_responses": 346,
+          "max_ms": 744,
+          "requests_per_second": 12.763333333333334,
+          "http_409": 0,
+          "http_503": 0
+        },
+        "setup.save": {
+          "requests": 3827,
+          "errors": 0,
+          "error_rate": 0.0,
+          "statuses": {
+            "200": 3827
+          },
+          "p50_ms_all_responses": 209,
+          "p95_ms_all_responses": 342,
+          "max_ms": 834,
+          "requests_per_second": 12.756666666666666,
+          "http_409": 0,
+          "http_503": 0
+        },
+        "setup.submit": {
+          "requests": 3829,
+          "errors": 0,
+          "error_rate": 0.0,
+          "statuses": {
+            "200": 3829
+          },
+          "p50_ms_all_responses": 508,
+          "p95_ms_all_responses": 736,
+          "max_ms": 1364,
+          "requests_per_second": 12.763333333333334,
+          "http_409": 0,
+          "http_503": 0
+        }
+      }
+    }
+  ],
+  "resource_samples": [
+    {
+      "utc": "2026-12-01T06:53:39.207844+00:00",
+      "jvm_process": {
+        "Id": 23460,
+        "CPU": 47.375,
+        "WorkingSet64": 379039744,
+        "PrivateMemorySize64": 425144320
+      },
+      "mysql_container": {
+        "BlockIO": "66.4MB / 723MB",
+        "CPUPerc": "774.19%",
+        "Container": "approval-task15-performance-b962ca93",
+        "ID": "d57f5adb80a6",
+        "MemPerc": "5.72%",
+        "MemUsage": "569.1MiB / 9.711GiB",
+        "Name": "approval-task15-performance-b962ca93",
+        "NetIO": "2.67MB / 8.02MB",
+        "PIDs": "48"
+      }
+    },
+    {
+      "utc": "2026-12-01T06:54:11.599690+00:00",
+      "jvm_process": {
+        "Id": 23460,
+        "CPU": 75.5,
+        "WorkingSet64": 356798464,
+        "PrivateMemorySize64": 403509248
+      },
+      "mysql_container": {
+        "BlockIO": "66.4MB / 820MB",
+        "CPUPerc": "801.90%",
+        "Container": "approval-task15-performance-b962ca93",
+        "ID": "d57f5adb80a6",
+        "MemPerc": "5.75%",
+        "MemUsage": "571.3MiB / 9.711GiB",
+        "Name": "approval-task15-performance-b962ca93",
+        "NetIO": "11.6MB / 52.7MB",
+        "PIDs": "48"
+      }
+    },
+    {
+      "utc": "2026-12-01T06:54:43.436455+00:00",
+      "jvm_process": {
+        "Id": 23460,
+        "CPU": 100.1875,
+        "WorkingSet64": 425222144,
+        "PrivateMemorySize64": 476491776
+      },
+      "mysql_container": {
+        "BlockIO": "66.4MB / 935MB",
+        "CPUPerc": "790.17%",
+        "Container": "approval-task15-performance-b962ca93",
+        "ID": "d57f5adb80a6",
+        "MemPerc": "5.75%",
+        "MemUsage": "571.3MiB / 9.711GiB",
+        "Name": "approval-task15-performance-b962ca93",
+        "NetIO": "23.6MB / 113MB",
+        "PIDs": "48"
+      }
+    },
+    {
+      "utc": "2026-12-01T06:55:15.405996+00:00",
+      "jvm_process": {
+        "Id": 23460,
+        "CPU": 126.1875,
+        "WorkingSet64": 361467904,
+        "PrivateMemorySize64": 407138304
+      },
+      "mysql_container": {
+        "BlockIO": "66.4MB / 1.06GB",
+        "CPUPerc": "790.17%",
+        "Container": "approval-task15-performance-b962ca93",
+        "ID": "d57f5adb80a6",
+        "MemPerc": "5.74%",
+        "MemUsage": "571.2MiB / 9.711GiB",
+        "Name": "approval-task15-performance-b962ca93",
+        "NetIO": "38.9MB / 190MB",
+        "PIDs": "48"
+      }
+    },
+    {
+      "utc": "2026-12-01T06:55:48.027848+00:00",
+      "jvm_process": {
+        "Id": 23460,
+        "CPU": 145.265625,
+        "WorkingSet64": 431210496,
+        "PrivateMemorySize64": 478597120
+      },
+      "mysql_container": {
+        "BlockIO": "66.4MB / 1.18GB",
+        "CPUPerc": "796.76%",
+        "Container": "approval-task15-performance-b962ca93",
+        "ID": "d57f5adb80a6",
+        "MemPerc": "5.74%",
+        "MemUsage": "571.3MiB / 9.711GiB",
+        "Name": "approval-task15-performance-b962ca93",
+        "NetIO": "51.1MB / 251MB",
+        "PIDs": "48"
+      }
+    },
+    {
+      "utc": "2026-12-01T06:56:20.322061+00:00",
+      "jvm_process": {
+        "Id": 23460,
+        "CPU": 158.671875,
+        "WorkingSet64": 434356224,
+        "PrivateMemorySize64": 481423360
+      },
+      "mysql_container": {
+        "BlockIO": "66.4MB / 1.28GB",
+        "CPUPerc": "730.23%",
+        "Container": "approval-task15-performance-b962ca93",
+        "ID": "d57f5adb80a6",
+        "MemPerc": "5.76%",
+        "MemUsage": "572.4MiB / 9.711GiB",
+        "Name": "approval-task15-performance-b962ca93",
+        "NetIO": "60.7MB / 300MB",
+        "PIDs": "48"
+      }
+    },
+    {
+      "utc": "2026-12-01T06:56:52.399260+00:00",
+      "jvm_process": {
+        "Id": 23460,
+        "CPU": 174.28125,
+        "WorkingSet64": 434917376,
+        "PrivateMemorySize64": 481853440
+      },
+      "mysql_container": {
+        "BlockIO": "66.4MB / 1.37GB",
+        "CPUPerc": "776.77%",
+        "Container": "approval-task15-performance-b962ca93",
+        "ID": "d57f5adb80a6",
+        "MemPerc": "5.76%",
+        "MemUsage": "572.3MiB / 9.711GiB",
+        "Name": "approval-task15-performance-b962ca93",
+        "NetIO": "72.9MB / 361MB",
+        "PIDs": "48"
+      }
+    },
+    {
+      "utc": "2026-12-01T06:57:24.647991+00:00",
+      "jvm_process": {
+        "Id": 23460,
+        "CPU": 186.34375,
+        "WorkingSet64": 434999296,
+        "PrivateMemorySize64": 481853440
+      },
+      "mysql_container": {
+        "BlockIO": "66.4MB / 1.46GB",
+        "CPUPerc": "752.22%",
+        "Container": "approval-task15-performance-b962ca93",
+        "ID": "d57f5adb80a6",
+        "MemPerc": "5.76%",
+        "MemUsage": "572.8MiB / 9.711GiB",
+        "Name": "approval-task15-performance-b962ca93",
+        "NetIO": "81.3MB / 403MB",
+        "PIDs": "48"
+      }
+    },
+    {
+      "utc": "2026-12-01T06:57:56.559146+00:00",
+      "jvm_process": {
+        "Id": 23460,
+        "CPU": 201.359375,
+        "WorkingSet64": 437272576,
+        "PrivateMemorySize64": 483983360
+      },
+      "mysql_container": {
+        "BlockIO": "66.4MB / 1.53GB",
+        "CPUPerc": "813.53%",
+        "Container": "approval-task15-performance-b962ca93",
+        "ID": "d57f5adb80a6",
+        "MemPerc": "5.76%",
+        "MemUsage": "572.7MiB / 9.711GiB",
+        "Name": "approval-task15-performance-b962ca93",
+        "NetIO": "92.9MB / 462MB",
+        "PIDs": "48"
+      }
+    },
+    {
+      "utc": "2026-12-01T06:58:29.191137+00:00",
+      "jvm_process": {
+        "Id": 23460,
+        "CPU": 220.328125,
+        "WorkingSet64": 439390208,
+        "PrivateMemorySize64": 485883904
+      },
+      "mysql_container": {
+        "BlockIO": "66.4MB / 1.59GB",
+        "CPUPerc": "802.43%",
+        "Container": "approval-task15-performance-b962ca93",
+        "ID": "d57f5adb80a6",
+        "MemPerc": "5.76%",
+        "MemUsage": "572.4MiB / 9.711GiB",
+        "Name": "approval-task15-performance-b962ca93",
+        "NetIO": "109MB / 541MB",
+        "PIDs": "48"
+      }
+    },
+    {
+      "utc": "2026-12-01T06:59:01.219675+00:00",
+      "jvm_process": {
+        "Id": 23460,
+        "CPU": 239.453125,
+        "WorkingSet64": 439504896,
+        "PrivateMemorySize64": 485916672
+      },
+      "mysql_container": {
+        "BlockIO": "66.4MB / 1.66GB",
+        "CPUPerc": "797.82%",
+        "Container": "approval-task15-performance-b962ca93",
+        "ID": "d57f5adb80a6",
+        "MemPerc": "5.76%",
+        "MemUsage": "572.9MiB / 9.711GiB",
+        "Name": "approval-task15-performance-b962ca93",
+        "NetIO": "125MB / 622MB",
+        "PIDs": "48"
+      }
+    },
+    {
+      "utc": "2026-12-01T06:59:33.205191+00:00",
+      "jvm_process": {
+        "Id": 23460,
+        "CPU": 257.484375,
+        "WorkingSet64": 439644160,
+        "PrivateMemorySize64": 485916672
+      },
+      "mysql_container": {
+        "BlockIO": "66.4MB / 1.71GB",
+        "CPUPerc": "794.37%",
+        "Container": "approval-task15-performance-b962ca93",
+        "ID": "d57f5adb80a6",
+        "MemPerc": "5.76%",
+        "MemUsage": "572.9MiB / 9.711GiB",
+        "Name": "approval-task15-performance-b962ca93",
+        "NetIO": "140MB / 697MB",
+        "PIDs": "48"
+      }
+    },
+    {
+      "utc": "2026-12-01T07:00:05.130496+00:00",
+      "jvm_process": {
+        "Id": 23460,
+        "CPU": 276.078125,
+        "WorkingSet64": 443838464,
+        "PrivateMemorySize64": 489885696
+      },
+      "mysql_container": {
+        "BlockIO": "66.4MB / 1.76GB",
+        "CPUPerc": "806.06%",
+        "Container": "approval-task15-performance-b962ca93",
+        "ID": "d57f5adb80a6",
+        "MemPerc": "5.76%",
+        "MemUsage": "573.1MiB / 9.711GiB",
+        "Name": "approval-task15-performance-b962ca93",
+        "NetIO": "155MB / 771MB",
+        "PIDs": "48"
+      }
+    },
+    {
+      "utc": "2026-12-01T07:00:37.109875+00:00",
+      "jvm_process": {
+        "Id": 23460,
+        "CPU": 293.1875,
+        "WorkingSet64": 444055552,
+        "PrivateMemorySize64": 489885696
+      },
+      "mysql_container": {
+        "BlockIO": "66.4MB / 1.81GB",
+        "CPUPerc": "54.69%",
+        "Container": "approval-task15-performance-b962ca93",
+        "ID": "d57f5adb80a6",
+        "MemPerc": "5.76%",
+        "MemUsage": "573.2MiB / 9.711GiB",
+        "Name": "approval-task15-performance-b962ca93",
+        "NetIO": "169MB / 841MB",
+        "PIDs": "48"
+      }
+    },
+    {
+      "utc": "2026-12-01T07:01:09.290824+00:00",
+      "jvm_process": {
+        "Id": 23460,
+        "CPU": 307.796875,
+        "WorkingSet64": 427159552,
+        "PrivateMemorySize64": 472920064
+      },
+      "mysql_container": {
+        "BlockIO": "66.4MB / 2.03GB",
+        "CPUPerc": "66.67%",
+        "Container": "approval-task15-performance-b962ca93",
+        "ID": "d57f5adb80a6",
+        "MemPerc": "5.83%",
+        "MemUsage": "579.9MiB / 9.711GiB",
+        "Name": "approval-task15-performance-b962ca93",
+        "NetIO": "186MB / 869MB",
+        "PIDs": "48"
+      }
+    },
+    {
+      "utc": "2026-12-01T07:01:41.327724+00:00",
+      "jvm_process": {
+        "Id": 23460,
+        "CPU": 320.4375,
+        "WorkingSet64": 435777536,
+        "PrivateMemorySize64": 481431552
+      },
+      "mysql_container": {
+        "BlockIO": "66.4MB / 2.22GB",
+        "CPUPerc": "37.46%",
+        "Container": "approval-task15-performance-b962ca93",
+        "ID": "d57f5adb80a6",
+        "MemPerc": "5.88%",
+        "MemUsage": "584.9MiB / 9.711GiB",
+        "Name": "approval-task15-performance-b962ca93",
+        "NetIO": "200MB / 893MB",
+        "PIDs": "48"
+      }
+    },
+    {
+      "utc": "2026-12-01T07:02:13.079540+00:00",
+      "jvm_process": {
+        "Id": 23460,
+        "CPU": 333.390625,
+        "WorkingSet64": 436645888,
+        "PrivateMemorySize64": 482193408
+      },
+      "mysql_container": {
+        "BlockIO": "66.4MB / 2.47GB",
+        "CPUPerc": "85.90%",
+        "Container": "approval-task15-performance-b962ca93",
+        "ID": "d57f5adb80a6",
+        "MemPerc": "5.95%",
+        "MemUsage": "592.1MiB / 9.711GiB",
+        "Name": "approval-task15-performance-b962ca93",
+        "NetIO": "218MB / 923MB",
+        "PIDs": "48"
+      }
+    },
+    {
+      "utc": "2026-12-01T07:02:45.027767+00:00",
+      "jvm_process": {
+        "Id": 23460,
+        "CPU": 348.328125,
+        "WorkingSet64": 439676928,
+        "PrivateMemorySize64": 485158912
+      },
+      "mysql_container": {
+        "BlockIO": "66.4MB / 2.79GB",
+        "CPUPerc": "75.64%",
+        "Container": "approval-task15-performance-b962ca93",
+        "ID": "d57f5adb80a6",
+        "MemPerc": "6.02%",
+        "MemUsage": "599MiB / 9.711GiB",
+        "Name": "approval-task15-performance-b962ca93",
+        "NetIO": "238MB / 956MB",
+        "PIDs": "48"
+      }
+    },
+    {
+      "utc": "2026-12-01T07:03:17.486117+00:00",
+      "jvm_process": {
+        "Id": 23460,
+        "CPU": 363.421875,
+        "WorkingSet64": 441200640,
+        "PrivateMemorySize64": 486682624
+      },
+      "mysql_container": {
+        "BlockIO": "66.4MB / 3.1GB",
+        "CPUPerc": "68.13%",
+        "Container": "approval-task15-performance-b962ca93",
+        "ID": "d57f5adb80a6",
+        "MemPerc": "6.08%",
+        "MemUsage": "604.6MiB / 9.711GiB",
+        "Name": "approval-task15-performance-b962ca93",
+        "NetIO": "258MB / 988MB",
+        "PIDs": "48"
+      }
+    },
+    {
+      "utc": "2026-12-01T07:03:49.430033+00:00",
+      "jvm_process": {
+        "Id": 23460,
+        "CPU": 375.1875,
+        "WorkingSet64": 441323520,
+        "PrivateMemorySize64": 486682624
+      },
+      "mysql_container": {
+        "BlockIO": "66.4MB / 3.36GB",
+        "CPUPerc": "66.24%",
+        "Container": "approval-task15-performance-b962ca93",
+        "ID": "d57f5adb80a6",
+        "MemPerc": "6.08%",
+        "MemUsage": "604.7MiB / 9.711GiB",
+        "Name": "approval-task15-performance-b962ca93",
+        "NetIO": "274MB / 1.01GB",
+        "PIDs": "48"
+      }
+    },
+    {
+      "utc": "2026-12-01T07:04:21.506486+00:00",
+      "jvm_process": {
+        "Id": 23460,
+        "CPU": 386.625,
+        "WorkingSet64": 441397248,
+        "PrivateMemorySize64": 486748160
+      },
+      "mysql_container": {
+        "BlockIO": "66.4MB / 3.63GB",
+        "CPUPerc": "86.41%",
+        "Container": "approval-task15-performance-b962ca93",
+        "ID": "d57f5adb80a6",
+        "MemPerc": "6.09%",
+        "MemUsage": "605.2MiB / 9.711GiB",
+        "Name": "approval-task15-performance-b962ca93",
+        "NetIO": "290MB / 1.04GB",
+        "PIDs": "48"
+      }
+    },
+    {
+      "utc": "2026-12-01T07:04:53.340017+00:00",
+      "jvm_process": {
+        "Id": 23460,
+        "CPU": 401.28125,
+        "WorkingSet64": 441475072,
+        "PrivateMemorySize64": 486748160
+      },
+      "mysql_container": {
+        "BlockIO": "66.4MB / 3.98GB",
+        "CPUPerc": "87.78%",
+        "Container": "approval-task15-performance-b962ca93",
+        "ID": "d57f5adb80a6",
+        "MemPerc": "6.09%",
+        "MemUsage": "605.4MiB / 9.711GiB",
+        "Name": "approval-task15-performance-b962ca93",
+        "NetIO": "311MB / 1.08GB",
+        "PIDs": "48"
+      }
+    },
+    {
+      "utc": "2026-12-01T07:05:25.168819+00:00",
+      "jvm_process": {
+        "Id": 23460,
+        "CPU": 416.40625,
+        "WorkingSet64": 441475072,
+        "PrivateMemorySize64": 486748160
+      },
+      "mysql_container": {
+        "BlockIO": "66.4MB / 4.35GB",
+        "CPUPerc": "85.33%",
+        "Container": "approval-task15-performance-b962ca93",
+        "ID": "d57f5adb80a6",
+        "MemPerc": "6.11%",
+        "MemUsage": "607.1MiB / 9.711GiB",
+        "Name": "approval-task15-performance-b962ca93",
+        "NetIO": "332MB / 1.11GB",
+        "PIDs": "48"
+      }
+    },
+    {
+      "utc": "2026-12-01T07:05:56.950221+00:00",
+      "jvm_process": {
+        "Id": 23460,
+        "CPU": 429.671875,
+        "WorkingSet64": 449658880,
+        "PrivateMemorySize64": 495022080
+      },
+      "mysql_container": {
+        "BlockIO": "66.4MB / 4.62GB",
+        "CPUPerc": "63.67%",
+        "Container": "approval-task15-performance-b962ca93",
+        "ID": "d57f5adb80a6",
+        "MemPerc": "6.10%",
+        "MemUsage": "606.2MiB / 9.711GiB",
+        "Name": "approval-task15-performance-b962ca93",
+        "NetIO": "349MB / 1.14GB",
+        "PIDs": "48"
+      }
+    },
+    {
+      "utc": "2026-12-01T07:06:29.554742+00:00",
+      "jvm_process": {
+        "Id": 23460,
+        "CPU": 440.03125,
+        "WorkingSet64": 449658880,
+        "PrivateMemorySize64": 495022080
+      },
+      "mysql_container": {
+        "BlockIO": "66.4MB / 4.9GB",
+        "CPUPerc": "63.09%",
+        "Container": "approval-task15-performance-b962ca93",
+        "ID": "d57f5adb80a6",
+        "MemPerc": "6.10%",
+        "MemUsage": "606.2MiB / 9.711GiB",
+        "Name": "approval-task15-performance-b962ca93",
+        "NetIO": "364MB / 1.16GB",
+        "PIDs": "48"
+      }
+    },
+    {
+      "utc": "2026-12-01T07:07:01.604176+00:00",
+      "jvm_process": {
+        "Id": 23460,
+        "CPU": 455.171875,
+        "WorkingSet64": 450592768,
+        "PrivateMemorySize64": 495742976
+      },
+      "mysql_container": {
+        "BlockIO": "66.5MB / 5.3GB",
+        "CPUPerc": "89.40%",
+        "Container": "approval-task15-performance-b962ca93",
+        "ID": "d57f5adb80a6",
+        "MemPerc": "6.10%",
+        "MemUsage": "606.1MiB / 9.711GiB",
+        "Name": "approval-task15-performance-b962ca93",
+        "NetIO": "386MB / 1.2GB",
+        "PIDs": "48"
+      }
+    },
+    {
+      "utc": "2026-12-01T07:07:33.409158+00:00",
+      "jvm_process": {
+        "Id": 23460,
+        "CPU": 471.046875,
+        "WorkingSet64": 450682880,
+        "PrivateMemorySize64": 495775744
+      },
+      "mysql_container": {
+        "BlockIO": "66.6MB / 5.69GB",
+        "CPUPerc": "89.91%",
+        "Container": "approval-task15-performance-b962ca93",
+        "ID": "d57f5adb80a6",
+        "MemPerc": "6.10%",
+        "MemUsage": "606.5MiB / 9.711GiB",
+        "Name": "approval-task15-performance-b962ca93",
+        "NetIO": "408MB / 1.23GB",
+        "PIDs": "48"
+      }
+    },
+    {
+      "utc": "2026-12-01T07:08:05.179254+00:00",
+      "jvm_process": {
+        "Id": 23460,
+        "CPU": 486.234375,
+        "WorkingSet64": 451690496,
+        "PrivateMemorySize64": 496766976
+      },
+      "mysql_container": {
+        "BlockIO": "66.8MB / 6.11GB",
+        "CPUPerc": "73.47%",
+        "Container": "approval-task15-performance-b962ca93",
+        "ID": "d57f5adb80a6",
+        "MemPerc": "6.10%",
+        "MemUsage": "606.7MiB / 9.711GiB",
+        "Name": "approval-task15-performance-b962ca93",
+        "NetIO": "431MB / 1.27GB",
+        "PIDs": "48"
+      }
+    },
+    {
+      "utc": "2026-12-01T07:08:36.944853+00:00",
+      "jvm_process": {
+        "Id": 23460,
+        "CPU": 498.203125,
+        "WorkingSet64": 451760128,
+        "PrivateMemorySize64": 496832512
+      },
+      "mysql_container": {
+        "BlockIO": "67MB / 6.48GB",
+        "CPUPerc": "71.44%",
+        "Container": "approval-task15-performance-b962ca93",
+        "ID": "d57f5adb80a6",
+        "MemPerc": "6.11%",
+        "MemUsage": "607.7MiB / 9.711GiB",
+        "Name": "approval-task15-performance-b962ca93",
+        "NetIO": "449MB / 1.3GB",
+        "PIDs": "48"
+      }
+    },
+    {
+      "utc": "2026-12-01T07:09:08.674417+00:00",
+      "jvm_process": {
+        "Id": 23460,
+        "CPU": 512.0625,
+        "WorkingSet64": 451772416,
+        "PrivateMemorySize64": 496832512
+      },
+      "mysql_container": {
+        "BlockIO": "67.3MB / 6.9GB",
+        "CPUPerc": "96.74%",
+        "Container": "approval-task15-performance-b962ca93",
+        "ID": "d57f5adb80a6",
+        "MemPerc": "6.11%",
+        "MemUsage": "607.8MiB / 9.711GiB",
+        "Name": "approval-task15-performance-b962ca93",
+        "NetIO": "469MB / 1.34GB",
+        "PIDs": "48"
+      }
+    },
+    {
+      "utc": "2026-12-01T07:09:40.742621+00:00",
+      "jvm_process": {
+        "Id": 23460,
+        "CPU": 529.125,
+        "WorkingSet64": 451751936,
+        "PrivateMemorySize64": 496799744
+      },
+      "mysql_container": {
+        "BlockIO": "67.6MB / 7.48GB",
+        "CPUPerc": "100.85%",
+        "Container": "approval-task15-performance-b962ca93",
+        "ID": "d57f5adb80a6",
+        "MemPerc": "6.12%",
+        "MemUsage": "608.1MiB / 9.711GiB",
+        "Name": "approval-task15-performance-b962ca93",
+        "NetIO": "497MB / 1.38GB",
+        "PIDs": "48"
+      }
+    },
+    {
+      "utc": "2026-12-01T07:10:12.509055+00:00",
+      "jvm_process": {
+        "Id": 23460,
+        "CPU": 545.34375,
+        "WorkingSet64": 451833856,
+        "PrivateMemorySize64": 496865280
+      },
+      "mysql_container": {
+        "BlockIO": "68.3MB / 8.03GB",
+        "CPUPerc": "76.41%",
+        "Container": "approval-task15-performance-b962ca93",
+        "ID": "d57f5adb80a6",
+        "MemPerc": "6.12%",
+        "MemUsage": "608.7MiB / 9.711GiB",
+        "Name": "approval-task15-performance-b962ca93",
+        "NetIO": "521MB / 1.42GB",
+        "PIDs": "48"
+      }
+    },
+    {
+      "utc": "2026-12-01T07:10:44.281727+00:00",
+      "jvm_process": {
+        "Id": 23460,
+        "CPU": 556.5,
+        "WorkingSet64": 451899392,
+        "PrivateMemorySize64": 496865280
+      },
+      "mysql_container": {
+        "BlockIO": "68.4MB / 8.45GB",
+        "CPUPerc": "74.31%",
+        "Container": "approval-task15-performance-b962ca93",
+        "ID": "d57f5adb80a6",
+        "MemPerc": "6.12%",
+        "MemUsage": "608.7MiB / 9.711GiB",
+        "Name": "approval-task15-performance-b962ca93",
+        "NetIO": "540MB / 1.45GB",
+        "PIDs": "48"
+      }
+    },
+    {
+      "utc": "2026-12-01T07:11:16.058535+00:00",
+      "jvm_process": {
+        "Id": 23460,
+        "CPU": 569.25,
+        "WorkingSet64": 451907584,
+        "PrivateMemorySize64": 496865280
+      },
+      "mysql_container": {
+        "BlockIO": "69.4MB / 8.88GB",
+        "CPUPerc": "99.80%",
+        "Container": "approval-task15-performance-b962ca93",
+        "ID": "d57f5adb80a6",
+        "MemPerc": "6.13%",
+        "MemUsage": "609.5MiB / 9.711GiB",
+        "Name": "approval-task15-performance-b962ca93",
+        "NetIO": "560MB / 1.48GB",
+        "PIDs": "48"
+      }
+    },
+    {
+      "utc": "2026-12-01T07:11:47.815724+00:00",
+      "jvm_process": {
+        "Id": 23460,
+        "CPU": 585.796875,
+        "WorkingSet64": 452255744,
+        "PrivateMemorySize64": 497262592
+      },
+      "mysql_container": {
+        "BlockIO": "69.8MB / 9.48GB",
+        "CPUPerc": "98.93%",
+        "Container": "approval-task15-performance-b962ca93",
+        "ID": "d57f5adb80a6",
+        "MemPerc": "6.13%",
+        "MemUsage": "609.4MiB / 9.711GiB",
+        "Name": "approval-task15-performance-b962ca93",
+        "NetIO": "587MB / 1.53GB",
+        "PIDs": "48"
+      }
+    },
+    {
+      "utc": "2026-12-01T07:12:19.818066+00:00",
+      "jvm_process": {
+        "Id": 23460,
+        "CPU": 601.4375,
+        "WorkingSet64": 452272128,
+        "PrivateMemorySize64": 497262592
+      },
+      "mysql_container": {
+        "BlockIO": "70.3MB / 10.1GB",
+        "CPUPerc": "67.73%",
+        "Container": "approval-task15-performance-b962ca93",
+        "ID": "d57f5adb80a6",
+        "MemPerc": "6.13%",
+        "MemUsage": "610MiB / 9.711GiB",
+        "Name": "approval-task15-performance-b962ca93",
+        "NetIO": "613MB / 1.57GB",
+        "PIDs": "48"
+      }
+    },
+    {
+      "utc": "2026-12-01T07:12:51.837260+00:00",
+      "jvm_process": {
+        "Id": 23460,
+        "CPU": 613.703125,
+        "WorkingSet64": 452276224,
+        "PrivateMemorySize64": 497262592
+      },
+      "mysql_container": {
+        "BlockIO": "71.3MB / 10.5GB",
+        "CPUPerc": "74.22%",
+        "Container": "approval-task15-performance-b962ca93",
+        "ID": "d57f5adb80a6",
+        "MemPerc": "6.14%",
+        "MemUsage": "610.3MiB / 9.711GiB",
+        "Name": "approval-task15-performance-b962ca93",
+        "NetIO": "632MB / 1.6GB",
+        "PIDs": "48"
+      }
+    },
+    {
+      "utc": "2026-12-01T07:13:23.587162+00:00",
+      "jvm_process": {
+        "Id": 23460,
+        "CPU": 627.28125,
+        "WorkingSet64": 452345856,
+        "PrivateMemorySize64": 497262592
+      },
+      "mysql_container": {
+        "BlockIO": "71.7MB / 11GB",
+        "CPUPerc": "94.93%",
+        "Container": "approval-task15-performance-b962ca93",
+        "ID": "d57f5adb80a6",
+        "MemPerc": "6.14%",
+        "MemUsage": "610.3MiB / 9.711GiB",
+        "Name": "approval-task15-performance-b962ca93",
+        "NetIO": "651MB / 1.63GB",
+        "PIDs": "48"
+      }
+    },
+    {
+      "utc": "2026-12-01T07:13:55.351348+00:00",
+      "jvm_process": {
+        "Id": 23460,
+        "CPU": 643.9375,
+        "WorkingSet64": 452349952,
+        "PrivateMemorySize64": 497262592
+      },
+      "mysql_container": {
+        "BlockIO": "71.9MB / 11.6GB",
+        "CPUPerc": "101.32%",
+        "Container": "approval-task15-performance-b962ca93",
+        "ID": "d57f5adb80a6",
+        "MemPerc": "6.14%",
+        "MemUsage": "610.6MiB / 9.711GiB",
+        "Name": "approval-task15-performance-b962ca93",
+        "NetIO": "679MB / 1.68GB",
+        "PIDs": "48"
+      }
+    },
+    {
+      "utc": "2026-12-01T07:14:27.103910+00:00",
+      "jvm_process": {
+        "Id": 23460,
+        "CPU": 659.765625,
+        "WorkingSet64": 452423680,
+        "PrivateMemorySize64": 497262592
+      },
+      "mysql_container": {
+        "BlockIO": "72.7MB / 12.2GB",
+        "CPUPerc": "68.83%",
+        "Container": "approval-task15-performance-b962ca93",
+        "ID": "d57f5adb80a6",
+        "MemPerc": "6.15%",
+        "MemUsage": "611.5MiB / 9.711GiB",
+        "Name": "approval-task15-performance-b962ca93",
+        "NetIO": "704MB / 1.72GB",
+        "PIDs": "48"
+      }
+    }
+  ],
+  "seed": {
+    "applications": 10000,
+    "distribution": [
+      [
+        "1",
+        "CUSTOM",
+        "DRAFT",
+        "2"
+      ],
+      [
+        "1",
+        "CUSTOM",
+        "IN_REVIEW",
+        "1"
+      ],
+      [
+        "1",
+        "CUSTOM",
+        "REJECTED",
+        "1"
+      ],
+      [
+        "1",
+        "CUSTOM",
+        "WITHDRAWN",
+        "666"
+      ],
+      [
+        "1",
+        "PURCHASE",
+        "IN_REVIEW",
+        "1334"
+      ],
+      [
+        "1",
+        "REIMBURSEMENT",
+        "IN_REVIEW",
+        "668"
+      ],
+      [
+        "1",
+        "REIMBURSEMENT",
+        "WITHDRAWN",
+        "1"
+      ],
+      [
+        "1",
+        "TRAVEL",
+        "APPROVED",
+        "668"
+      ],
+      [
+        "1",
+        "TRAVEL",
+        "IN_REVIEW",
+        "2"
+      ],
+      [
+        "1",
+        "TRAVEL",
+        "REJECTED",
+        "1"
+      ],
+      [
+        "1",
+        "TRAVEL",
+        "WITHDRAWN",
+        "1"
+      ],
+      [
+        "2",
+        "CUSTOM",
+        "IN_REVIEW",
+        "665"
+      ],
+      [
+        "2",
+        "PURCHASE",
+        "IN_REVIEW",
+        "666"
+      ],
+      [
+        "2",
+        "TRAVEL",
+        "IN_REVIEW",
+        "665"
+      ],
+      [
+        "2",
+        "TRAVEL",
+        "REJECTED",
+        "666"
+      ],
+      [
+        "2",
+        "TRAVEL",
+        "WITHDRAWN",
+        "666"
+      ],
+      [
+        "3",
+        "CUSTOM",
+        "REJECTED",
+        "665"
+      ],
+      [
+        "3",
+        "REIMBURSEMENT",
+        "IN_REVIEW",
+        "666"
+      ],
+      [
+        "3",
+        "REIMBURSEMENT",
+        "WITHDRAWN",
+        "665"
+      ],
+      [
+        "3",
+        "TRAVEL",
+        "APPROVED",
+        "666"
+      ],
+      [
+        "3",
+        "TRAVEL",
+        "IN_REVIEW",
+        "665"
+      ]
+    ],
+    "flow_instances": "9998",
+    "instance_nodes": "22663",
+    "provenance": "Synthetic SQL clones of actual HTTP-created regression samples; rows retain source JSON snapshot identities, same owner and assigned approvers. Department snapshots redistributed across three departments. Not 10,000 successful submissions and not full production demographics."
+  },
+  "migration_history": [
+    [
+      "1",
+      "1"
+    ],
+    [
+      "2",
+      "1"
+    ],
+    [
+      "3",
+      "1"
+    ],
+    [
+      "4",
+      "1"
+    ],
+    [
+      "5",
+      "1"
+    ],
+    [
+      "6",
+      "1"
+    ],
+    [
+      "7",
+      "1"
+    ],
+    [
+      "8",
+      "1"
+    ]
+  ],
+  "database_parameters": [
+    [
+      "innodb_buffer_pool_size",
+      "134217728"
+    ],
+    [
+      "innodb_lock_wait_timeout",
+      "50"
+    ],
+    [
+      "max_connections",
+      "151"
+    ],
+    [
+      "transaction_isolation",
+      "REPEATABLE-READ"
+    ],
+    [
+      "version",
+      "8.4.7"
+    ]
+  ],
+  "host_concurrent_containers_at_start": [
+    "approval-task02-it-862d45f8",
+    "approval-task15-performance-b962ca93"
+  ],
+  "mysql_status_before": [
+    [
+      "Innodb_row_lock_time",
+      "91"
+    ],
+    [
+      "Innodb_row_lock_waits",
+      "4"
+    ],
+    [
+      "Threads_connected",
+      "5"
+    ]
+  ],
+  "k6_version": "k6.exe v2.4.0 (commit/dd9395906d, go1.26.11, windows/amd64)",
+  "git_head": "cb38b8a687e77b0abeafe60b842dbbf68361afbb",
+  "mysql_status_after": [
+    [
+      "Innodb_row_lock_time",
+      "6087758"
+    ],
+    [
+      "Innodb_row_lock_waits",
+      "136204"
+    ],
+    [
+      "Threads_connected",
+      "11"
+    ]
+  ],
+  "final_counts": [
+    [
+      "APPROVED",
+      "6633"
+    ],
+    [
+      "DRAFT",
+      "20"
+    ],
+    [
+      "IN_REVIEW",
+      "13145"
+    ],
+    [
+      "REJECTED",
+      "1333"
+    ],
+    [
+      "WITHDRAWN",
+      "1999"
+    ]
+  ],
+  "representative_explain": [
+    [
+      "1",
+      "SIMPLE",
+      "application",
+      "NULL",
+      "ref",
+      "idx_application_applicant",
+      "idx_application_applicant",
+      "8",
+      "const",
+      "11149",
+      "100.00",
+      "Backward index scan; Using index"
+    ]
+  ],
+  "threshold_results": {
+    "read.authorized": {
+      "target_p95_ms": 1000,
+      "latency_target_met": true,
+      "zero_errors": true,
+      "local_endpoint_pass": true
+    },
+    "read.detail": {
+      "target_p95_ms": 1000,
+      "latency_target_met": true,
+      "zero_errors": true,
+      "local_endpoint_pass": true
+    },
+    "read.handled": {
+      "target_p95_ms": 1000,
+      "latency_target_met": true,
+      "zero_errors": true,
+      "local_endpoint_pass": true
+    },
+    "read.mine": {
+      "target_p95_ms": 1000,
+      "latency_target_met": true,
+      "zero_errors": true,
+      "local_endpoint_pass": true
+    },
+    "read.notifications": {
+      "target_p95_ms": 1000,
+      "latency_target_met": true,
+      "zero_errors": true,
+      "local_endpoint_pass": true
+    },
+    "read.statistics": {
+      "target_p95_ms": 1000,
+      "latency_target_met": true,
+      "zero_errors": true,
+      "local_endpoint_pass": true
+    },
+    "read.sync": {
+      "target_p95_ms": 1000,
+      "latency_target_met": true,
+      "zero_errors": true,
+      "local_endpoint_pass": true
+    },
+    "read.tasks": {
+      "target_p95_ms": 1000,
+      "latency_target_met": true,
+      "zero_errors": true,
+      "local_endpoint_pass": true
+    },
+    "read.workflow": {
+      "target_p95_ms": 1000,
+      "latency_target_met": true,
+      "zero_errors": true,
+      "local_endpoint_pass": true
+    },
+    "submit": {
+      "target_p95_ms": 2000,
+      "latency_target_met": true,
+      "zero_errors": true,
+      "local_endpoint_pass": true
+    },
+    "approve.final": {
+      "target_p95_ms": 2000,
+      "latency_target_met": true,
+      "zero_errors": true,
+      "local_endpoint_pass": true
+    },
+    "approve.first": {
+      "target_p95_ms": 2000,
+      "latency_target_met": true,
+      "zero_errors": true,
+      "local_endpoint_pass": true
+    }
+  },
+  "baseline_checks": [
+    {
+      "name": "isolated latest migration and least privilege startup",
+      "status": "PASS",
+      "detail": "fresh real MySQL V1-latest; no demo users; SQL identities only; runtime approval_app rejects CREATE TABLE",
+      "seconds": "41.983"
+    },
+    {
+      "name": "policy publication and configuration version",
+      "status": "PASS",
+      "detail": "candidate+publication through HTTP with ordinary employee backup; manager self application uses backup and completes; stale config409; employee cannot manage policy",
+      "seconds": "2.828"
+    },
+    {
+      "name": "strict threshold boundary and frozen submission",
+      "status": "PASS",
+      "detail": "20000.00 and 20000.01 preview+submit freeze routes differing by exactly one enterprise node; draft removed",
+      "seconds": "2.590"
+    },
+    {
+      "name": "purchase reimbursement thresholds and formal mappings",
+      "status": "PASS",
+      "detail": "purchase/reimbursement5000.00 versus5000.01 routes; server frozen amounts; selected quotation and formal detail mappings persisted",
+      "seconds": "3.243"
+    },
+    {
+      "name": "submission idempotency and stale version",
+      "status": "PASS",
+      "detail": "two real parallel same-key submissions return identical200 with one instance/version; other-key stale409",
+      "seconds": "0.951"
+    },
+    {
+      "name": "submission atomic formal-row rollback",
+      "status": "PASS",
+      "detail": "late approval-record fault rolls back formal travel/flow/version/draft deletion; same-key retry recovers",
+      "seconds": "1.717"
+    },
+    {
+      "name": "quote attachment mapping rollback and recovery",
+      "status": "PASS",
+      "detail": "real uploaded quote evidence maps stable draft key to same-application formal FK; late failure restores key/null FK and deletes new formal rows; same-key recovers",
+      "seconds": "1.952"
+    },
+    {
+      "name": "waiting visibility and sequential approval",
+      "status": "PASS",
+      "detail": "WAITING assignee reads frozen body; outsider/admin cannot; each node approved separately and terminal has no active/waiting nodes",
+      "seconds": "2.480"
+    },
+    {
+      "name": "rejection withdrawal and terminal replay",
+      "status": "PASS",
+      "detail": "reject requires opinion and cancels remaining; withdraw terminal replay identical; new key stale conflict",
+      "seconds": "1.057"
+    },
+    {
+      "name": "approval optimistic concurrency",
+      "status": "PASS",
+      "detail": "two independent keys against one node/version: exactly one200 and one409, one history record",
+      "seconds": "1.160"
+    },
+    {
+      "name": "explicit reassignment and cancelled visibility",
+      "status": "PASS",
+      "detail": "WAITING/current handoff replay, preserved original snapshot, assignment increment and empty WAITING timers; old actor denied; cancelled future body access disappears",
+      "seconds": "3.004"
+    },
+    {
+      "name": "six-field template publication and immutability",
+      "status": "PASS",
+      "detail": "six field equipment template created disabled, HTTP publication enables immutable v1; employee/admin boundary and version SELECT/INSERT privilege",
+      "seconds": "0.500"
+    },
+    {
+      "name": "template condition definition rejection",
+      "status": "PASS",
+      "detail": "unknown rule source, ordered comparison on SELECT and reserved system key reject400 without config mutation",
+      "seconds": "0.289"
+    },
+    {
+      "name": "dynamic values and conditional exact-field errors",
+      "status": "PASS",
+      "detail": "partial draft allowed; submit-required errors; numeric precision/impossible date/unknown select/key rejected; location condition requires proof",
+      "seconds": "1.702"
+    },
+    {
+      "name": "custom attachment formal mapping and snapshot",
+      "status": "PASS",
+      "detail": "real uploaded CUSTOM_FIELD validates attachment key; formal custom values and proof field preserved; no expense/quote target; two nodes and immutable definition snapshot",
+      "seconds": "0.998"
+    },
+    {
+      "name": "template old versions disable and manual compatibility",
+      "status": "PASS",
+      "detail": "v2 publication keeps v1 immutable; disable rejects create/submit but allows owner old draft save/read; enable submits old v1 without implicit migration",
+      "seconds": "1.701"
+    },
+    {
+      "name": "explicit terminal application copy and template confirmation",
+      "status": "PASS",
+      "detail": "withdrawn/rejected same-version and explicitly confirmed cross-version copies make new replay-safe drafts, preserve compatible values and new bindings sharing fileId; GET metadata; unconfirmed409/outsider404; source unchanged",
+      "seconds": "1.879"
+    }
+  ],
+  "jar_sha256": "1258dd4b314fc09e01e837ed2ba8a5815df75ab6b13758bbb45dc36a04b4f1f0",
+  "migration_sha256": {
+    "V1__task02_baseline_schema.sql": "94026f8cbc5f61ef5bb38f76aae95cb6bd268107c3dd856b814a054a06a026b4",
+    "V2__task02_base_seed.sql": "fdbaf35cf4d01ce00b6edb1925e9b33b7feb673534307c65340d71a0bd2bf542",
+    "V3__task02_runtime_grants.sql": "9fb70d3dee5fbc6561d2ababf9ef2d213d382944a9c5ba185710591dea959bbd",
+    "V4__engineering_file_lifecycle.sql": "b23c43a8bcf6441e23e1a60b6058d95a9331d2e84996fdc58ff5909f3a4450d4",
+    "V5__task06_file_integrity_cleanup.sql": "3219c44278cbc894faf0a1879a7553e61246271c3544ba2f9ba4205510bbbb70",
+    "V6__task09_workflow.sql": "cf862302873802553037865a5f19d04e4b5e9e27bb8afd57b58c5847cb08c869",
+    "V7__task10_templates.sql": "79c5abc7464b99e48a910999d09d4a335a551af6932ac5d14ff85402ca793c92",
+    "V8__task11_mail_claim_fencing.sql": "51557ceaadaf08d26c2ca758f16ab8fbd43ad7ced5a3b2e123c4ef19d7f75ed2"
+  },
+  "request_count_including_setup": 176,
+  "finished_at": "2026-12-01T07:14:38.064277+00:00",
+  "cleanup": {
+    "java_stopped": true,
+    "container_removed": true,
+    "temporary_upload_directory": "removed on context exit"
+  }
+}

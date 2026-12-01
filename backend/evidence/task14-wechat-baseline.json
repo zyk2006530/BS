@@ -1,0 +1,184 @@
+{
+  "checkedAt": "2026-12-01T06:45:46.420Z",
+  "scope": "Official WeChat DevTools simulator; NOT physical device; UI and missing HTTPS configuration only",
+  "status": "PASS_LIMITED_SIMULATOR_ONLY",
+  "checks": [
+    "Current compiled mp-weixin page rendered in official simulator",
+    "Official element size/offset/computed font-size sampled for visible entry controls at current width",
+    "Actual login tap shows missing VITE_API_BASE_URL; no fabricated business success",
+    "No runtime exception/error console observed during this bounded interaction"
+  ],
+  "exceptions": [],
+  "consoleErrors": [],
+  "notRun": [
+    "Real HTTPS API integration",
+    "Configured six-field dynamic form business completion",
+    "Android/iOS physical devices",
+    "Camera/file permissions",
+    "Real mail reception",
+    "Five widths and 130% fonts"
+  ],
+  "project": {
+    "path": "C:\\Users\\PC\\Desktop\\study\\BS设计\\BS\\mobile\\dist\\build\\mp-weixin",
+    "appid": "wxb911cea6b9583890",
+    "compileType": "miniprogram",
+    "urlCheck": true,
+    "privateUrlCheck": true
+  },
+  "artifacts": {
+    "app.js": "8394b24a58d8af8bdf30968609d95e421fd42c6fbad66acd3297978d9c623f82",
+    "app.json": "3764ea80e0fa6f6b95ccbfd339da7eaff18778f44fd3da432924244597a688e6",
+    "pages/index/index.js": "4ea26b933514efe71f4db19e200f026e3aa3ba0e5309c81ffd31c942a635c0b1",
+    "pages/index/index.wxml": "1d4bc45ca2eb15e9a2f01ec28e7fdd64cbe7102b8088cbe8b7e864692960648f"
+  },
+  "pagePath": "pages/index/index",
+  "initialTexts": [
+    "自定义申请",
+    "模板驱动录入 · 顺序审批",
+    "账户登录"
+  ],
+  "initialButtons": [
+    "登录"
+  ],
+  "system": {
+    "brand": "devtools",
+    "model": "iPhone 12/13 (Pro)",
+    "system": "iOS 10.0.1",
+    "platform": "devtools",
+    "benchmarkLevel": -1,
+    "pixelRatio": 3,
+    "screenWidth": 390,
+    "screenHeight": 844,
+    "windowWidth": 390,
+    "windowHeight": 753,
+    "statusBarHeight": 47,
+    "safeArea": {
+      "top": 47,
+      "left": 0,
+      "right": 390,
+      "bottom": 810,
+      "width": 390,
+      "height": 763
+    },
+    "language": "zh_CN",
+    "version": "8.0.5",
+    "fontSizeSetting": 16,
+    "SDKVersion": "3.17.6",
+    "host": {
+      "env": "WeChat"
+    },
+    "enableDebug": false,
+    "mode": "default",
+    "deviceOrientation": "portrait",
+    "bluetoothEnabled": true,
+    "locationEnabled": true,
+    "wifiEnabled": true,
+    "albumAuthorized": true,
+    "cameraAuthorized": true,
+    "locationAuthorized": true,
+    "microphoneAuthorized": true,
+    "notificationAuthorized": true,
+    "notificationAlertAuthorized": true,
+    "notificationBadgeAuthorized": true,
+    "notificationSoundAuthorized": true,
+    "phoneCalendarAuthorized": true,
+    "bluetoothAuthorized": true,
+    "locationReducedAccuracy": true,
+    "devicePixelRatio": 3
+  },
+  "layout": {
+    "scope": "Visible entry UI at current simulator width only; not five widths, font scaling or physical-device keyboard verification",
+    "windowWidth": 390,
+    "buttons": [
+      {
+        "text": "登录",
+        "size": {
+          "width": 324,
+          "height": 44
+        },
+        "offset": {
+          "left": 33,
+          "top": 314.1875
+        },
+        "fontSize": "16px"
+      }
+    ],
+    "inputs": [
+      {
+        "placeholder": "用户名",
+        "size": {
+          "width": 324,
+          "height": 48
+        },
+        "offset": {
+          "left": 33,
+          "top": 196.1875
+        },
+        "fontSize": "16px"
+      },
+      {
+        "placeholder": "密码",
+        "size": {
+          "width": 324,
+          "height": 48
+        },
+        "offset": {
+          "left": 33,
+          "top": 254.1875
+        },
+        "fontSize": "16px"
+      }
+    ],
+    "text": [
+      {
+        "text": "自定义申请",
+        "size": {
+          "width": 358,
+          "height": 41.59375
+        },
+        "offset": {
+          "left": 16,
+          "top": 28
+        },
+        "fontSize": "26px"
+      },
+      {
+        "text": "模板驱动录入 · 顺序审批",
+        "size": {
+          "width": 358,
+          "height": 25.59375
+        },
+        "offset": {
+          "left": 16,
+          "top": 81.59375
+        },
+        "fontSize": "16px"
+      },
+      {
+        "text": "账户登录",
+        "size": {
+          "width": 324,
+          "height": 32
+        },
+        "offset": {
+          "left": 33,
+          "top": 152.1875
+        },
+        "fontSize": "20px"
+      }
+    ],
+    "observations": [
+      {
+        "text": "登录",
+        "touchTargetAtLeast44": true
+      }
+    ]
+  },
+  "afterLoginTexts": [
+    "自定义申请",
+    "模板驱动录入 · 顺序审批",
+    "账户登录",
+    "尚未配置 VITE_API_BASE_URL。请配置已备案且加入微信 request 合法域名的 HTTPS 域名后重新构建。",
+    ""
+  ]
+}

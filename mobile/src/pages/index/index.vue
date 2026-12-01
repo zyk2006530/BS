@@ -1,5 +1,22 @@
 <script setup lang="ts">
-import { ref } from 'vue';
+import { ref, onUnmounted, watch } from 'vue';
+import { onShow, onHide } from '@dcloudio/uni-app';
+import BusinessWorkspace from '../../components/BusinessWorkspace.vue';
+import { onUnauthorized } from '../../api/client';
+const workspace = ref<InstanceType<typeof BusinessWorkspace> | null>(null);
+const area = ref('business'),
+  accountId = ref(''),
+  restricted = ref(false);
+onShow(() => {
+  if (area.value === 'business') workspace.value?.resume();
+});
+watch(area, (value) => {
+  if (value === 'business') workspace.value?.resume();
+  else workspace.value?.pause();
+});
+onHide(() => workspace.value?.pause());
+onUnmounted(() => onUnauthorized(() => undefined));
+onUnauthorized(() => clearAccount());
 import {
   request,
   setToken,
@@ -12,6 +29,7 @@ import {
   copyDraftBody,
   VersionQueue,
   formErrors,
+  formValues,
   requiredField,
   emptyDefinition,
   type Template,
@@ -31,7 +49,7 @@ const username = ref(''),
   app = ref<Application | null>(null),
   title = ref(''),
   remark = ref(''),
-  values = ref<Record<string, string>>({}),
+  values = ref<Record<string, string>>(formValues()),
   queue = ref<VersionQueue | null>(null),
   conflict = ref(false),
   serverCopy = ref<Application | null>(null);
@@ -60,34 +78,67 @@ async function load() {
     )
   ).items;
 }
+function clearAccount(clearCache = true) {
+  if (clearCache)
+    for (const key of uni.getStorageInfoSync().keys)
+      if (key.startsWith('approval.mobile.')) uni.removeStorageSync(key);
+  workspace.value?.dispose();
+  setToken('');
+  signedIn.value = false;
+  accountId.value = '';
+  restricted.value = false;
+  password.value = '';
+  values.value = formValues();
+  app.value = null;
+  queue.value = null;
+  selected.value = null;
+  templates.value = [];
+  drafts.value = [];
+  definition.value = emptyDefinition();
+  title.value = '';
+  remark.value = '';
+  conflict.value = false;
+  serverCopy.value = null;
+  pendingCreate = null;
+  pendingCopy = null;
+  pendingFiles.value = [];
+  pendingBinding = false;
+  message.value = '';
+  error.value = '';
+  area.value = 'business';
+}
 async function login() {
   await action(async () => {
-    const result = await request<{ token: string }>(
+    const result = await request<{ token: string; userId: string }>(
       '/native-auth/login',
       'POST',
       { username: username.value, password: password.value },
     );
+    clearAccount(false);
     setToken(result.token);
     password.value = '';
+    const identity = await request<{
+      userId: string;
+      status: string;
+      mustChangePassword: boolean;
+    }>('/profile');
+    accountId.value = identity.userId;
+    for (const key of uni.getStorageInfoSync().keys)
+      if (
+        key.startsWith('approval.mobile.') &&
+        key !== `approval.mobile.${identity.userId}`
+      )
+        uni.removeStorageSync(key);
+    restricted.value =
+      identity.status !== 'ACTIVE' || identity.mustChangePassword;
     signedIn.value = true;
-    app.value = null;
-    values.value = {};
-    await load();
+    if (!restricted.value) await load();
   });
 }
 async function logout() {
   await action(async () => {
     await request('/auth/logout', 'POST');
-    setToken('');
-    signedIn.value = false;
-    values.value = {};
-    app.value = null;
-    queue.value = null;
-    selected.value = null;
-    pendingCreate = null;
-    pendingCopy = null;
-    pendingFiles.value = [];
-    pendingBinding = false;
+    clearAccount();
   });
 }
 function confirm(content: string): Promise<boolean> {
@@ -121,7 +172,7 @@ async function select(t: Template) {
     queue.value = null;
     title.value = '';
     remark.value = '';
-    values.value = {};
+    values.value = formValues();
     conflict.value = false;
   });
 }
@@ -156,7 +207,7 @@ async function open(id: string) {
     queue.value = new VersionQueue(data.rowVersion);
     title.value = data.title;
     remark.value = data.remark;
-    values.value = { ...data.payload.formValues };
+    values.value = formValues(data.payload.formValues);
     conflict.value = false;
     serverCopy.value = null;
   });
@@ -440,7 +491,7 @@ async function copyDraft(newest: boolean) {
     queue.value = new VersionQueue(data.rowVersion);
     title.value = data.title;
     remark.value = data.remark;
-    values.value = { ...data.payload.formValues };
+    values.value = formValues(data.payload.formValues);
     definition.value = (
       await request<{ definition: Definition }>(
         `/templates/${templateId}/versions/${data.templateVersionId}`,
@@ -462,8 +513,8 @@ function pick(
 </script>
 <template>
   <view class="page">
-    <text class="title">自定义申请</text>
-    <text class="paragraph">模板驱动录入 · 顺序审批</text>
+    <text class="title">企业审批</text>
+    <text class="paragraph">采购 · 差旅 · 报销 · 自定义申请</text>
     <view v-if="!signedIn" class="card">
       <text class="heading">账户登录</text>
       <input v-model="username" placeholder="用户名" :disabled="busy" />
@@ -472,206 +523,238 @@ function pick(
     </view>
     <template v-else>
       <view class="toolbar">
-        <button :disabled="busy" @click="action(load)">刷新列表</button>
+        <button :disabled="busy" @click="area = 'business'">
+          业务 / 待办 / 通知 / 资料
+        </button>
+        <button
+          :disabled="busy || restricted"
+          @click="
+            area = 'custom';
+            action(load);
+          "
+        >
+          自定义申请
+        </button>
         <button :disabled="busy" @click="logout">退出</button>
       </view>
-      <view class="card">
-        <text class="heading">可用模板</text>
-        <text v-if="!templates.length" class="paragraph">暂无适用模板</text>
-        <button
-          v-for="t in templates"
-          :key="t.id"
-          :disabled="busy"
-          @click="select(t)"
-        >
-          {{ t.name }}
-        </button>
-        <text class="heading">我的申请 / 恢复草稿</text>
-        <text v-if="!drafts.length" class="paragraph">暂无申请</text>
-        <button
-          v-for="d in drafts"
-          :key="d.id"
-          :disabled="busy"
-          @click="open(d.id)"
-        >
-          {{ d.title || '未命名草稿' }} · {{ d.status }}
-        </button>
-      </view>
-      <view v-if="selected || app" class="card">
-        <text class="heading">{{ selected?.name || '已存模板' }}</text>
-        <text class="paragraph">
-          发布定义
-          {{
-            app?.templateVersionId ?? selected?.currentVersionId
-          }}，不自动升级旧草稿。
-        </text>
-        <text v-if="app && app.status !== 'DRAFT'" class="paragraph">
-          状态：{{ app.status }}（只读）
-        </text>
-        <view v-if="app && ['REJECTED', 'WITHDRAWN'].includes(app.status)">
-          <button :disabled="busy" @click="copyDraft(false)">
-            {{ pendingCopy ? '原键重试复制请求' : '按原版本复制新草稿' }}
-          </button>
-          <button
-            :disabled="
-              busy ||
-              !!pendingCopy ||
-              !selected?.currentVersionId ||
-              selected.currentVersionId === app.templateVersionId
-            "
-            @click="copyDraft(true)"
-          >
-            确认改用最新版本复制
-          </button>
-        </view>
-        <view class="field">
-          <text>标题</text>
-          <input
-            v-model="title"
-            :disabled="
-              busy ||
-              conflict ||
-              !!queue?.unresolved ||
-              (!!app && app.status !== 'DRAFT')
-            "
-            maxlength="200"
-          />
-        </view>
-        <view v-for="f in definition.fields" :key="f.key" class="field">
-          <text>
-            {{ f.label
-            }}{{ requiredField(f, definition, values) ? '（必填）' : '' }}
-          </text>
-          <textarea
-            v-if="f.type === 'MULTI_LINE'"
-            v-model="values[f.key]"
-            :disabled="
-              busy ||
-              conflict ||
-              !!queue?.unresolved ||
-              (!!app && app.status !== 'DRAFT')
-            "
-            :maxlength="f.maxLength ?? 2000"
-            auto-height
-          />
-          <picker
-            v-else-if="f.type === 'SELECT'"
-            :range="f.options"
-            :disabled="
-              busy ||
-              conflict ||
-              !!queue?.unresolved ||
-              (!!app && app.status !== 'DRAFT')
-            "
-            @change="pick(f.key, f.options, $event)"
-          >
-            <view class="picker">{{ values[f.key] || '请选择' }}</view>
-          </picker>
-          <picker
-            v-else-if="f.type === 'DATE'"
-            mode="date"
-            :value="values[f.key]"
-            :disabled="
-              busy ||
-              conflict ||
-              !!queue?.unresolved ||
-              (!!app && app.status !== 'DRAFT')
-            "
-            @change="values[f.key] = $event.detail.value"
-          >
-            <view class="picker">{{ values[f.key] || '请选择日期' }}</view>
-          </picker>
-          <template v-else-if="f.type === 'ATTACHMENT'">
+      <BusinessWorkspace
+        v-show="area === 'business'"
+        ref="workspace"
+        :account-id="accountId"
+        :restricted="restricted"
+        @expired="clearAccount"
+        @custom="
+          area = 'custom';
+          action(load);
+        "
+      />
+      <template v-if="!restricted">
+        <view v-show="area === 'custom'">
+          <view class="card">
+            <text class="heading">可用模板</text>
+            <text v-if="!templates.length" class="paragraph">暂无适用模板</text>
             <button
-              :disabled="
-                busy ||
-                conflict ||
-                !!queue?.unresolved ||
-                (!!app && app.status !== 'DRAFT')
-              "
-              @click="choose(f.key)"
+              v-for="t in templates"
+              :key="t.id"
+              :disabled="busy"
+              @click="select(t)"
             >
-              拍照 / 选择附件
+              {{ t.name }}
             </button>
-            <view
-              v-for="b in app?.bindings.filter((b) => b.fieldKey === f.key)"
-              :key="b.id ?? b.bindingId"
-              class="binding"
+            <text class="heading">我的申请 / 恢复草稿</text>
+            <text v-if="!drafts.length" class="paragraph">暂无申请</text>
+            <button
+              v-for="d in drafts"
+              :key="d.id"
+              :disabled="busy"
+              @click="open(d.id)"
             >
-              <button :disabled="busy" @click="previewFile(b.fileId, app!.id)">
-                预览 {{ b.originalName ?? b.fileId }}
+              {{ d.title || '未命名草稿' }} · {{ d.status }}
+            </button>
+          </view>
+          <view v-if="selected || app" class="card">
+            <text class="heading">{{ selected?.name || '已存模板' }}</text>
+            <text class="paragraph">
+              发布定义
+              {{
+                app?.templateVersionId ?? selected?.currentVersionId
+              }}，不自动升级旧草稿。
+            </text>
+            <text v-if="app && app.status !== 'DRAFT'" class="paragraph">
+              状态：{{ app.status }}（只读）
+            </text>
+            <view v-if="app && ['REJECTED', 'WITHDRAWN'].includes(app.status)">
+              <button :disabled="busy" @click="copyDraft(false)">
+                {{ pendingCopy ? '原键重试复制请求' : '按原版本复制新草稿' }}
               </button>
               <button
-                v-if="app?.status === 'DRAFT'"
-                :disabled="busy || conflict || !!queue?.unresolved"
-                @click="remove((b.id ?? b.bindingId)!)"
+                :disabled="
+                  busy ||
+                  !!pendingCopy ||
+                  !selected?.currentVersionId ||
+                  selected.currentVersionId === app.templateVersionId
+                "
+                @click="copyDraft(true)"
               >
-                移除
+                确认改用最新版本复制
               </button>
             </view>
-            <text class="hint">仅 JPEG / PNG / PDF，绑定完成才可提交</text>
-          </template>
-          <input
-            v-else
-            v-model="values[f.key]"
-            type="text"
-            :disabled="
-              busy ||
-              conflict ||
-              !!queue?.unresolved ||
-              (!!app && app.status !== 'DRAFT')
-            "
-            :maxlength="f.maxLength ?? 2000"
-          />
-          <text v-if="f.type === 'NUMBER'" class="hint">
-            最多
-            {{ f.precision ?? (f.numericKind === 'MONEY' ? 2 : 6) }}
-            位小数，范围 {{ f.min ?? '不限' }} — {{ f.max ?? '不限' }}
-          </text>
+            <view class="field">
+              <text>标题</text>
+              <input
+                v-model="title"
+                :disabled="
+                  busy ||
+                  conflict ||
+                  !!queue?.unresolved ||
+                  (!!app && app.status !== 'DRAFT')
+                "
+                maxlength="200"
+              />
+            </view>
+            <view v-for="f in definition.fields" :key="f.key" class="field">
+              <text>
+                {{ f.label
+                }}{{ requiredField(f, definition, values) ? '（必填）' : '' }}
+              </text>
+              <textarea
+                v-if="f.type === 'MULTI_LINE'"
+                v-model="values[f.key]"
+                :disabled="
+                  busy ||
+                  conflict ||
+                  !!queue?.unresolved ||
+                  (!!app && app.status !== 'DRAFT')
+                "
+                :maxlength="f.maxLength ?? 2000"
+                auto-height
+              />
+              <picker
+                v-else-if="f.type === 'SELECT'"
+                :range="f.options"
+                :disabled="
+                  busy ||
+                  conflict ||
+                  !!queue?.unresolved ||
+                  (!!app && app.status !== 'DRAFT')
+                "
+                @change="pick(f.key, f.options, $event)"
+              >
+                <view class="picker">{{ values[f.key] || '请选择' }}</view>
+              </picker>
+              <picker
+                v-else-if="f.type === 'DATE'"
+                mode="date"
+                :value="values[f.key]"
+                :disabled="
+                  busy ||
+                  conflict ||
+                  !!queue?.unresolved ||
+                  (!!app && app.status !== 'DRAFT')
+                "
+                @change="values[f.key] = $event.detail.value"
+              >
+                <view class="picker">{{ values[f.key] || '请选择日期' }}</view>
+              </picker>
+              <template v-else-if="f.type === 'ATTACHMENT'">
+                <button
+                  :disabled="
+                    busy ||
+                    conflict ||
+                    !!queue?.unresolved ||
+                    (!!app && app.status !== 'DRAFT')
+                  "
+                  @click="choose(f.key)"
+                >
+                  拍照 / 选择附件
+                </button>
+                <view
+                  v-for="b in app?.bindings.filter((b) => b.fieldKey === f.key)"
+                  :key="b.id ?? b.bindingId"
+                  class="binding"
+                >
+                  <button
+                    :disabled="busy"
+                    @click="previewFile(b.fileId, app!.id)"
+                  >
+                    预览 {{ b.originalName ?? b.fileId }}
+                  </button>
+                  <button
+                    v-if="app?.status === 'DRAFT'"
+                    :disabled="busy || conflict || !!queue?.unresolved"
+                    @click="remove((b.id ?? b.bindingId)!)"
+                  >
+                    移除
+                  </button>
+                </view>
+                <text class="hint">仅 JPEG / PNG / PDF，绑定完成才可提交</text>
+              </template>
+              <input
+                v-else
+                v-model="values[f.key]"
+                type="text"
+                :disabled="
+                  busy ||
+                  conflict ||
+                  !!queue?.unresolved ||
+                  (!!app && app.status !== 'DRAFT')
+                "
+                :maxlength="f.maxLength ?? 2000"
+              />
+              <text v-if="f.type === 'NUMBER'" class="hint">
+                最多
+                {{ f.precision ?? (f.numericKind === 'MONEY' ? 2 : 6) }}
+                位小数，范围 {{ f.min ?? '不限' }} — {{ f.max ?? '不限' }}
+              </text>
+            </view>
+            <view class="field">
+              <text>备注</text>
+              <textarea
+                v-model="remark"
+                :disabled="
+                  busy ||
+                  conflict ||
+                  !!queue?.unresolved ||
+                  (!!app && app.status !== 'DRAFT')
+                "
+                maxlength="2000"
+                auto-height
+              />
+            </view>
+            <view v-if="pendingFiles.length">
+              <text class="paragraph">
+                还有 {{ pendingFiles.length }} 个已选文件未完成绑定，不能提交。
+              </text>
+              <button
+                :disabled="busy || !!queue?.unresolved || !!queue?.blocked"
+                @click="resumeFiles"
+              >
+                重试剩余附件
+              </button>
+              <button
+                :disabled="busy || !!queue?.unresolved"
+                @click="discardFiles"
+              >
+                放弃未绑定文件
+              </button>
+            </view>
+            <view v-if="!app || app.status === 'DRAFT'" class="toolbar">
+              <button
+                :disabled="busy || conflict || !!queue?.unresolved"
+                @click="save"
+              >
+                保存草稿
+              </button>
+              <button
+                :disabled="busy || conflict || !!queue?.unresolved"
+                @click="submit"
+              >
+                保存并提交
+              </button>
+            </view>
+          </view>
         </view>
-        <view class="field">
-          <text>备注</text>
-          <textarea
-            v-model="remark"
-            :disabled="
-              busy ||
-              conflict ||
-              !!queue?.unresolved ||
-              (!!app && app.status !== 'DRAFT')
-            "
-            maxlength="2000"
-            auto-height
-          />
-        </view>
-        <view v-if="pendingFiles.length">
-          <text class="paragraph">
-            还有 {{ pendingFiles.length }} 个已选文件未完成绑定，不能提交。
-          </text>
-          <button
-            :disabled="busy || !!queue?.unresolved || !!queue?.blocked"
-            @click="resumeFiles"
-          >
-            重试剩余附件
-          </button>
-          <button :disabled="busy || !!queue?.unresolved" @click="discardFiles">
-            放弃未绑定文件
-          </button>
-        </view>
-        <view v-if="!app || app.status === 'DRAFT'" class="toolbar">
-          <button
-            :disabled="busy || conflict || !!queue?.unresolved"
-            @click="save"
-          >
-            保存草稿
-          </button>
-          <button
-            :disabled="busy || conflict || !!queue?.unresolved"
-            @click="submit"
-          >
-            保存并提交
-          </button>
-        </view>
-      </view>
+      </template>
     </template>
     <view
       v-if="busy || error || message || conflict || queue?.unresolved"

@@ -1,0 +1,118 @@
+{
+  "source_sha256": "49b8ec1c04aab3f03456773fb3c0c9ed5cd58bdd2896207130f6348038ca776f",
+  "raw_sha256": "e6d68fbe1d47822a32bbbdf96db3ddf1b2ebd4bc03f9e7897e0a42d39eca704b",
+  "total_k6_requests": 77982,
+  "total_statuses": {
+    "200": 64852,
+    "201": 13130
+  },
+  "total_errors": 0,
+  "total_409": 0,
+  "total_503": 0,
+  "request_id_all_present": true,
+  "write_keys_unique": true,
+  "credential_pattern_scan_pass": true,
+  "phases": [
+    {
+      "phase": "read.warmup",
+      "recorded_requests": 7750,
+      "first_request_start": "2026-12-01T06:53:35.187Z",
+      "last_request_start": "2026-12-01T06:55:35.155Z",
+      "statistics_recomputed_match": true
+    },
+    {
+      "phase": "read.measurement",
+      "recorded_requests": 20268,
+      "first_request_start": "2026-12-01T06:55:35.188Z",
+      "last_request_start": "2026-12-01T07:00:35.157Z",
+      "statistics_recomputed_match": true
+    },
+    {
+      "phase": "submit.warmup",
+      "recorded_requests": 6305,
+      "first_request_start": "2026-12-01T07:00:36.189Z",
+      "last_request_start": "2026-12-01T07:02:36.171Z",
+      "statistics_recomputed_match": true
+    },
+    {
+      "phase": "submit.measurement",
+      "recorded_requests": 17122,
+      "first_request_start": "2026-12-01T07:02:36.187Z",
+      "last_request_start": "2026-12-01T07:07:36.179Z",
+      "statistics_recomputed_match": true
+    },
+    {
+      "phase": "approve.warmup",
+      "recorded_requests": 7394,
+      "first_request_start": "2026-12-01T07:07:36.923Z",
+      "last_request_start": "2026-12-01T07:09:36.912Z",
+      "statistics_recomputed_match": true
+    },
+    {
+      "phase": "approve.measurement",
+      "recorded_requests": 19143,
+      "first_request_start": "2026-12-01T07:09:36.933Z",
+      "last_request_start": "2026-12-01T07:14:36.894Z",
+      "statistics_recomputed_match": true
+    }
+  ],
+  "host_additional_facts": {
+    "cpu": "AMD Ryzen 7 H 255 W/ Radeon 780M",
+    "physical_cores": 8,
+    "logical_processors": 16,
+    "physical_ram_bytes": 33565618176,
+    "source": "Get-CimInstance Win32_Processor / Win32_ComputerSystem"
+  },
+  "shared_host_build_interference_local_utc_plus_8": [
+    "14:53:35–14:54:30",
+    "14:55:29–14:56:17",
+    "14:57 started, approximately one minute; exact third end not recorded"
+  ],
+  "shared_host_build_interference_source": "lead reported contemporaneous Maven runs; not independently profiled",
+  "mysql_row_lock_waits_delta": 136200,
+  "mysql_row_lock_time_ms_delta": 6087667,
+  "deadlock_counter": "NOT_OBSERVED: SHOW GLOBAL STATUS did not return Innodb_deadlocks on this MySQL; absence is not zero",
+  "resource_summary": {
+    "valid_samples": 40,
+    "jvm_peak_working_set_bytes": 452423680,
+    "jvm_peak_private_bytes": 497262592,
+    "jvm_peak_cpu_percent_one_core_100_derived_between_samples": 86.83,
+    "mysql_peak_cpu_percent_one_core_100": 813.53,
+    "mysql_memory_samples": [
+      "569.1MiB / 9.711GiB",
+      "571.2MiB / 9.711GiB",
+      "571.3MiB / 9.711GiB",
+      "572.3MiB / 9.711GiB",
+      "572.4MiB / 9.711GiB",
+      "572.7MiB / 9.711GiB",
+      "572.8MiB / 9.711GiB",
+      "572.9MiB / 9.711GiB",
+      "573.1MiB / 9.711GiB",
+      "573.2MiB / 9.711GiB",
+      "579.9MiB / 9.711GiB",
+      "584.9MiB / 9.711GiB",
+      "592.1MiB / 9.711GiB",
+      "599MiB / 9.711GiB",
+      "604.6MiB / 9.711GiB",
+      "604.7MiB / 9.711GiB",
+      "605.2MiB / 9.711GiB",
+      "605.4MiB / 9.711GiB",
+      "606.1MiB / 9.711GiB",
+      "606.2MiB / 9.711GiB",
+      "606.5MiB / 9.711GiB",
+      "606.7MiB / 9.711GiB",
+      "607.1MiB / 9.711GiB",
+      "607.7MiB / 9.711GiB",
+      "607.8MiB / 9.711GiB",
+      "608.1MiB / 9.711GiB",
+      "608.7MiB / 9.711GiB",
+      "609.4MiB / 9.711GiB",
+      "609.5MiB / 9.711GiB",
+      "610.3MiB / 9.711GiB",
+      "610.6MiB / 9.711GiB",
+      "610MiB / 9.711GiB",
+      "611.5MiB / 9.711GiB"
+    ]
+  },
+  "counter_note": "original request_count_including_setup counts Python fixture harness requests only, not k6. total_k6_requests above is reconciled from all raw records."
+}

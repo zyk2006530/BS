@@ -1,3 +1,19 @@
+type FieldError = { path: string; message: string };
+function normalizeFieldErrors(value: unknown): FieldError[] {
+  if (Array.isArray(value))
+    return value.filter(
+      (entry): entry is FieldError =>
+        entry !== null &&
+        typeof entry === 'object' &&
+        typeof entry.path === 'string' &&
+        typeof entry.message === 'string',
+    );
+  if (value !== null && typeof value === 'object')
+    return Object.entries(value).flatMap(([path, message]) =>
+      typeof message === 'string' ? [{ path, message }] : [],
+    );
+  return [];
+}
 export class ApiError extends Error {
   constructor(
     public status: number,
@@ -40,7 +56,7 @@ export async function request<T>(
     throw new ApiError(
       response.status,
       result.message ?? '请求失败',
-      result.fieldErrors ?? [],
+      normalizeFieldErrors(result.fieldErrors),
     );
   const data = result.data ?? result;
   if (data.csrfToken) csrf = data.csrfToken;

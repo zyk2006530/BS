@@ -20,3 +20,14 @@ spring:
     clean-disabled: true
     validate-on-migrate: true
     baseline-on-migrate: false
+app:
+  notifications:
+    signing-key: ${APP_NOTIFICATION_SIGNING_KEY:}
+  mail:
+    host: ${SMTP_HOST:}
+    port: ${SMTP_PORT:587}
+    username: ${SMTP_USERNAME:}
+    password: ${SMTP_PASSWORD:}
+    from: ${SMTP_FROM:}
+    starttls: ${SMTP_STARTTLS:true}
+    entry-url: ${APP_ENTRY_URL:http://localhost}

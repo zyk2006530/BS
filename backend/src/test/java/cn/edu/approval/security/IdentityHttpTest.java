@@ -6,6 +6,7 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -113,6 +114,54 @@ class IdentityHttpTest {
       when(service.authenticate(TOKEN, "MINI_PROGRAM"))
           .thenReturn(new AuthPrincipal("1", "2", "PENDING", false, "MINI_PROGRAM"));
     }
+  }
+
+  @Test
+  void nativeProfilePutAliasPreservesIdentityAndWebCsrf() throws Exception {
+    String body =
+        "{\"expectedVersion\":\"7\",\"name\":\"Native name\",\"email\":\"native@example.test\"}";
+    when(service.updateProfile(any(), any(), any(), any()))
+        .thenReturn(Map.of("rowVersion", "8", "name", "Native name"));
+    mvc.perform(put("/api/v1/profile").contentType(MediaType.APPLICATION_JSON).content(body))
+        .andExpect(status().isForbidden())
+        .andExpect(jsonPath("code").value("UNTRUSTED_ORIGIN"));
+    mvc.perform(
+            put("/api/v1/profile")
+                .header("Authorization", "Bearer " + TOKEN)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(body))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.data.rowVersion").value("8"));
+    org.mockito.Mockito.verify(service)
+        .updateProfile(
+            new AuthPrincipal("1", "2", "PENDING", false, "MINI_PROGRAM"),
+            "Native name",
+            "native@example.test",
+            "7");
+    mvc.perform(
+            put("/api/v1/profile")
+                .cookie(new Cookie("sid", TOKEN))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(body))
+        .andExpect(status().isForbidden());
+    var context = context(new Cookie("sid", TOKEN));
+    mvc.perform(
+            put("/api/v1/profile")
+                .cookie(new Cookie("sid", TOKEN), context.getResponse().getCookie("csrf_ctx"))
+                .header("Origin", ORIGIN)
+                .header("X-CSRF-Token", proof(context))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(body))
+        .andExpect(status().isOk());
+    when(service.authenticate(TOKEN, "MINI_PROGRAM"))
+        .thenReturn(new AuthPrincipal("1", "2", "ACTIVE", true, "MINI_PROGRAM"));
+    mvc.perform(
+            put("/api/v1/profile")
+                .header("Authorization", "Bearer " + TOKEN)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(body))
+        .andExpect(status().isForbidden())
+        .andExpect(jsonPath("code").value("PASSWORD_CHANGE_REQUIRED"));
   }
 
   @Test

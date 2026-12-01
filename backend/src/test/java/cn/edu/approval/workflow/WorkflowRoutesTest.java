@@ -1,7 +1,9 @@
 package cn.edu.approval.workflow;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 
 import cn.edu.approval.identity.AuthFailure;
@@ -27,6 +29,10 @@ class WorkflowRoutesTest {
   }
 
   private WorkflowRoutes routes(String disabled) {
+    return routes(disabled, "", "11");
+  }
+
+  private WorkflowRoutes routes(String disabled, String wrongDepartment, String withoutRole) {
     JdbcTemplate jdbc =
         mock(
             JdbcTemplate.class,
@@ -38,10 +44,19 @@ class WorkflowRoutesTest {
                 String user = args.length > 1 ? String.valueOf(args[1]) : "";
                 if (sql.contains("FROM department"))
                   return List.of(Map.of("manager_user_id", "10"));
+                assertTrue(sql.contains("status='ACTIVE' AND must_change_password=0"));
                 if (user.equals(disabled)) return List.of();
-                return List.of(Map.of("id", user, "name", "审批人" + user, "department_id", "1"));
+                return List.of(
+                    Map.of(
+                        "id",
+                        user,
+                        "name",
+                        "审批人" + user,
+                        "department_id",
+                        user.equals(wrongDepartment) ? "2" : "1"));
               }
-              if (method.equals("queryForObject")) return 1L;
+              if (method.equals("queryForObject"))
+                return withoutRole.equals(String.valueOf(args[2])) ? 0L : 1L;
               return null;
             });
     return new WorkflowRoutes(jdbc, mapper);
@@ -72,6 +87,52 @@ class WorkflowRoutesTest {
         "PRIMARY_IS_APPLICANT", nodes.get(0).snapshot().path("selectionReason").textValue());
     var finance = routes("").resolve(policy(), "20", "1", "TRAVEL", "0.00", null);
     assertEquals("21", finance.get(1).approverId());
+  }
+
+  @Test
+  void departmentBackupNeedsLocalActiveAccountButNotManagerRole() throws Exception {
+    var resolver = routes(""); // User 11 has no approval role, matching an ordinary local employee.
+    var p = policy();
+    assertDoesNotThrow(() -> resolver.validatePolicy(p));
+    var fixed = resolver.resolve(p, "10", "1", "PURCHASE", "1.00", null);
+    assertEquals("11", fixed.get(0).approverId());
+    assertEquals("DEPT_HEAD", fixed.get(0).kind());
+    var definition =
+        mapper.readTree(
+            """
+            {"nodes":[{"key":"one","name":"部门","kind":"DEPARTMENT_HEAD"},{"key":"two","name":"财务","kind":"USER","userId":"20"}]}
+            """);
+    assertEquals(
+        "11", resolver.resolve(p, "10", "1", "CUSTOM", null, definition).get(0).approverId());
+    assertDoesNotThrow(() -> resolver.assignee("11", "DEPT_HEAD", "1"));
+    assertThrows(AuthFailure.class, () -> resolver.assignee("11", "FINANCE_APPROVER", null));
+    assertThrows(AuthFailure.class, () -> resolver.assignee("11", "USER", null));
+  }
+
+  @Test
+  void departmentBackupStillRejectsUnavailableForeignOrSamePerson() throws Exception {
+    var p = policy();
+    for (var resolver : List.of(routes("11"), routes("", "11", "11"))) {
+      assertThrows(AuthFailure.class, () -> resolver.validatePolicy(p));
+      assertThrows(
+          AuthFailure.class, () -> resolver.resolve(p, "10", "1", "PURCHASE", "1.00", null));
+      assertThrows(AuthFailure.class, () -> resolver.assignee("11", "DEPT_HEAD", "1"));
+    }
+    ((ObjectNode) p.path("departments").get(0)).put("backupUserId", "10");
+    assertThrows(AuthFailure.class, () -> routes("").validatePolicy(p));
+    assertThrows(
+        AuthFailure.class, () -> routes("").resolve(p, "10", "1", "PURCHASE", "1.00", null));
+  }
+
+  @Test
+  void primaryFinanceAndEnterpriseRolesRemainRequired() throws Exception {
+    var p = policy();
+    for (String withoutRole : List.of("10", "20", "21", "30", "31")) {
+      var resolver = routes("", "", withoutRole);
+      assertThrows(AuthFailure.class, () -> resolver.validatePolicy(p));
+      assertThrows(
+          AuthFailure.class, () -> resolver.resolve(p, "10", "1", "PURCHASE", "5000.01", null));
+    }
   }
 
   @Test
